@@ -154,8 +154,26 @@
     return parseInt(nums[0], 10) * 10000 + parseInt(nums[1], 10) * 100 + parseInt(nums[2], 10);
   }
 
+  function openInternalLink(target) {
+    const idx = target.indexOf(':');
+    const type = target.slice(0, idx);
+    const title = target.slice(idx + 1);
+    if (type === 'tutorial') {
+      const tIdx = tutorialsData.findIndex(t => t.title === title || t.title.includes(title) || title.includes(t.title));
+      if (tIdx !== -1) { showView('tutorials'); openTutorialModal(tIdx); return; }
+    } else if (type === 'work') {
+      const wIdx = allWorks.findIndex(w => w.title === title || w.title.includes(title) || title.includes(w.title));
+      if (wIdx !== -1) { showView('works'); openWorkModal(wIdx); return; }
+    }
+    alert('該当ページが見つかりませんでした: ' + title);
+  }
+
   function linkify(text) {
-    const escaped = text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    let escaped = text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    escaped = escaped.replace(/\[\[INTERNAL:([^|\]]+)\|([^\]]+)\]\]/g, (_, target, label) => {
+      const safeTarget = target.replace(/'/g, "\\'");
+      return `<a href="javascript:void(0)" onclick="openInternalLink('${safeTarget}')" style="font-weight:700;">${label} →</a>`;
+    });
     return escaped.replace(/(https?:\/\/[^\s<]+)/g, '<a href="$1" target="_blank" rel="noopener">$1</a>');
   }
 
