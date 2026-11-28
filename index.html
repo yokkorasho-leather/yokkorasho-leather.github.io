@@ -446,3 +446,172 @@
 </script>
 </body>
 </html>
+<script>
+  const SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vTwsGs3bfMkVZYxMQI_OGn2Gyy6x5S7zwhz2_l341jlITjBGv2RO7XarYoZUy2JP9GtM9PTtkteVqrS/pub?output=csv";
+  const FALLBACK_IMG = "https://images.unsplash.com/photo-1627123424574-724758594e93?auto=format&fit=crop&w=800&q=80";
+  let allWorks = [], tutorialsData = [], toolsData = [];
+
+  function showView(name) {
+    document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+    document.getElementById('view-' + name).classList.add('active');
+    document.querySelectorAll('#mainNav button').forEach(b => b.classList.toggle('active', b.dataset.view === name));
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function parseDateScore(dateStr) {
+    if (!dateStr) return 0;
+    const nums = dateStr.match(/\d+/g);
+    if (!nums || nums.length < 3) return 0;
+    return parseInt(nums[0], 10) * 10000 + parseInt(nums[1], 10) * 100 + parseInt(nums[2], 10);
+  }
+
+  function linkify(text) {
+    const escaped = text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    return escaped.replace(/(https?:\/\/[^\s<]+)/g, '<a href="$1" target="_blank" rel="noopener">$1</a>');
+  }
+
+  function convertSingleUrl(url) {
+    if (!url) return "";
+    const match = url.match(/\/d\/([a-zA-Z0-9_-]+)/) || url.match(/id=([a-zA-Z0-9_-]+)/);
+    return (match && url.includes("drive.google.com")) ? `https://lh3.googleusercontent.com/d/${match[1]}=w1000` : url;
+  }
+
+  function parseImageUrls(raw) {
+    if (!raw) return [FALLBACK_IMG];
+    const urls = raw.split(',').map(u => convertSingleUrl(u.trim())).filter(Boolean);
+    return urls.length ? urls : [FALLBACK_IMG];
+  }
+
+  function parseCSV(text) {
+    const rows = []; let row = [], cell = '', inQuotes = false;
+    for (let i = 0; i < text.length; i++) {
+      const c = text[i], next = text[i+1];
+      if (inQuotes) {
+        if (c === '"' && next === '"') { cell += '"'; i++; }
+        else if (c === '"') inQuotes = false;
+        else cell += c;
+      } else {
+        if (c === '"') inQuotes = true;
+        else if (c === ',') { row.push(cell.trim()); cell = ''; }
+        else if (c === '\n' || (c === '\r' && next === '\n')) { row.push(cell.trim()); rows.push(row); row = []; cell = ''; if (c === '\r') i++; }
+        else cell += c;
+      }
+    }
+    if (cell || row.length) { row.push(cell.trim()); rows.push(row); }
+    return rows;
+  }
+
+  async function initSite() {
+    let legacyWorks = [];
+    try {
+      const legRes = await fetch("legacy_data.json?v=" + Date.now());
+      if (legRes.ok) {
+        const legJson = await legRes.json();
+        legacyWorks = (legJson.works || []).map(w => ({ ...w, images: (w.images && w.images.length) ? w.images : [FALLBACK_IMG] }));
+        tutorialsData = legJson.tutorials || [];
+        toolsData = legJson.tools || [];
+      }
+    } catch (e) {}
+
+    let sheetWorks = [];
+    try {
+      const res = await fetch(SHEET_CSV_URL);
+      const rows = parseCSV(await res.text());
+      if (rows.length > 1) {
+        const headers = rows[0].map(h => h.toLowerCase());
+        sheetWorks = rows.slice(1).filter(r => r.some(v => v)).map(r => {
+          const obj = {}; headers.forEach((h, idx) => obj[h] = r[idx] || "");
+          return {
+            date: obj.date || obj["製作日"] || "", category: obj.category || obj["カテゴリー"] || "その他",
+            title: obj.title || obj["作品タイトル"] || "無題の作品", leather: obj.leather || obj["使用した革"] || "",
+            size: obj.size || obj["サイズ"] || "", images: parseImageUrls(obj.image || obj["作品写真"] || ""),
+            comment: obj.comment || obj["解説コメント"] || ""
+          };
+        }).reverse();
+      }
+    } catch (e) {}
+
+    allWorks = [...sheetWorks, ...legacyWorks].sort((a, b) => parseDateScore(b.date) - parseDateScore(a.date));
+    initWorkFilters(); renderWorks('all'); renderTutorials(); renderTools('all');
+  }
+
+  function initWorkFilters() {
+    const cats = ['all', ...new Set(allWorks.map(w => w.category).filter(Boolean))];
+    document.getElementById('workFilters').innerHTML = cats.map((c, idx) =>
+      `<button class="pill ${idx===0?'active':''}" onclick="renderWorks('${c}', this)">${c==='all'?'すべて':c}</button>`
+    ).join('');
+  }
+
+  function renderWorks(cat, btn) {
+    if (btn) { document.querySelectorAll('#workFilters .pill').forEach(p => p.classList.remove('active')); btn.classList.add('active'); }
+    const list = cat === 'all' ? allWorks : allWorks.filter(w => w.category === cat);
+    document.getElementById('worksGrid').innerHTML = list.map(w => `
+      <div class="work-card" onclick="openWorkModal(${allWorks.indexOf(w)})">
+        <div class="work-img-wrap">
+          <img class="work-img" src="${w.images[0]}" alt="${w.title}" onerror="this.src='${FALLBACK_IMG}'">
+          ${w.images.length > 1 ? `<span class="photo-badge">写真 ${w.images.length}枚</span>` : ''}
+        </div>
+        <div class="work-body">
+          <div class="work-meta">${w.category} ｜ ${w.date}</div>
+          <div class="work-title">${w.title}</div>
+          <div class="work-desc">${w.comment}</div>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  function renderTutorials() {
+    const grid = document.getElementById('tutorialsGrid');
+    if (!tutorialsData.length) { grid.innerHTML = "<p>作り方記事はまだありません。</p>"; return; }
+    grid.innerHTML = tutorialsData.map((t, idx) => `
+      <div class="work-card" onclick="openTutorialModal(${idx})">
+        <div class="work-img-wrap">
+          <img class="work-img" src="${(t.images && t.images[0]) || FALLBACK_IMG}" alt="${t.title}" onerror="this.src='${FALLBACK_IMG}'">
+          ${t.images && t.images.length > 1 ? `<span class="photo-badge">工程写真 ${t.images.length}枚</span>` : ''}
+        </div>
+        <div class="work-body">
+          <div class="work-meta">作り方・製作過程</div>
+          <div class="work-title">${t.title}</div>
+          <div class="work-desc">${t.text}</div>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  function openWorkModal(idx) {
+    const w = allWorks[idx];
+    document.getElementById('mGallery').innerHTML = w.images.map(src => `<img class="modal-img" src="${src}" alt="${w.title}" onerror="this.src='${FALLBACK_IMG}'">`).join('');
+    document.getElementById('mCat').textContent = `${w.category} ｜ ${w.date}`;
+    document.getElementById('mTitle').textContent = w.title;
+    const specs = document.getElementById('mSpecs'); specs.style.display = "block";
+    specs.innerHTML = `<strong>使用した革：</strong>${w.leather || '未記載'}<br><strong>サイズ：</strong>${w.size || '未記載'}`;
+    document.getElementById('mDesc').innerHTML = linkify(w.comment);
+    document.getElementById('workModal').classList.add('open');
+  }
+
+  function openTutorialModal(idx) {
+    const t = tutorialsData[idx];
+    const imgs = (t.images && t.images.length) ? t.images : [FALLBACK_IMG];
+    document.getElementById('mGallery').innerHTML = imgs.map(src => `<img class="modal-img" src="${src}" alt="${t.title}" onerror="this.src='${FALLBACK_IMG}'">`).join('');
+    document.getElementById('mCat').textContent = "作り方・製作過程";
+    document.getElementById('mTitle').textContent = t.title;
+    document.getElementById('mSpecs').style.display = "none";
+    document.getElementById('mDesc').innerHTML = linkify(t.text);
+    document.getElementById('workModal').classList.add('open');
+  }
+
+  function closeModal() { document.getElementById('workModal').classList.remove('open'); }
+
+  function renderTools(freq, btn) {
+    if (btn) { document.querySelectorAll('#toolFilters .pill').forEach(p => p.classList.remove('active')); btn.classList.add('active'); }
+    const list = freq === 'all' ? toolsData : toolsData.filter(t => t.freq === freq);
+    document.getElementById('toolsGrid').innerHTML = list.map(t => {
+      const imgSrc = convertSingleUrl(t.img);
+      return `<div class="tool-card">${imgSrc ? `<img class="tool-img" src="${imgSrc}" alt="${t.name}" onerror="this.style.display='none'">` : ''}<div class="tool-body"><div class="tool-top"><div class="tool-name">${t.name}</div><div class="tool-stars">使用頻度：${t.freq}</div></div><div class="tool-text">${t.text}</div></div></div>`;
+    }).join('');
+  }
+
+  initSite();
+</script>
+</body>
+</html>
