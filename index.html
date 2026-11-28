@@ -8,172 +8,81 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&family=Shippori+Mincho:wght@600;700&display=swap" rel="stylesheet">
   <style>
-    :root {
-      --bg: #FAF8F5;
-      --surface: #FFFFFF;
-      --text: #2C2520;
-      --muted: #6E6259;
-      --accent: #A66E38;
-      --accent-dark: #855426;
-      --border: #E6DFD5;
-    }
+    :root { --bg: #FAF8F5; --surface: #FFFFFF; --text: #2C2520; --muted: #6E6259; --accent: #A66E38; --accent-dark: #855426; --border: #E6DFD5; }
     * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      font-family: 'Noto Sans JP', sans-serif;
-      background-color: var(--bg);
-      color: var(--text);
-      line-height: 1.75;
-      -webkit-font-smoothing: antialiased;
-    }
+    body { font-family: 'Noto Sans JP', sans-serif; background-color: var(--bg); color: var(--text); line-height: 1.75; -webkit-font-smoothing: antialiased; }
     h1, h2, h3, .serif { font-family: 'Shippori Mincho', serif; }
-    header {
-      background: var(--surface);
-      border-bottom: 1px solid var(--border);
-      position: sticky;
-      top: 0;
-      z-index: 50;
-    }
-    .header-inner {
-      max-width: 960px;
-      margin: 0 auto;
-      padding: 14px 20px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 10px;
-    }
-    .site-title {
-      font-size: 1.15rem;
-      font-weight: 700;
-      color: var(--text);
-      text-decoration: none;
-      cursor: pointer;
-    }
+    header { background: var(--surface); border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 50; }
+    .header-inner { max-width: 960px; margin: 0 auto; padding: 14px 20px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+    .site-title { font-size: 1.15rem; font-weight: 700; color: var(--text); text-decoration: none; cursor: pointer; }
     .site-title span { color: var(--accent); font-size: 0.85rem; display: block; font-family: 'Noto Sans JP', sans-serif; font-weight: 500; }
-    nav { display: flex; gap: 14px; flex-wrap: wrap; }
-    nav button {
-      background: none; border: none; font-size: 0.9rem; color: var(--muted);
-      cursor: pointer; padding: 4px 6px; font-weight: 500; transition: color 0.2s;
-    }
+    nav { display: flex; gap: 12px; flex-wrap: wrap; }
+    nav button { background: none; border: none; font-size: 0.9rem; color: var(--muted); cursor: pointer; padding: 4px 6px; font-weight: 500; transition: color 0.2s; }
     nav button:hover, nav button.active { color: var(--accent); border-bottom: 2px solid var(--accent); }
     main { max-width: 960px; margin: 0 auto; padding: 28px 20px 60px; }
     .view { display: none; animation: fadeIn 0.25s ease; }
     .view.active { display: block; }
     @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
-
-    .hero {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 36px 24px;
-      text-align: center;
-      margin-bottom: 28px;
-      box-shadow: 0 2px 10px rgba(44,37,32,0.03);
-    }
+    .hero { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 36px 24px; text-align: center; margin-bottom: 28px; box-shadow: 0 2px 10px rgba(44,37,32,0.03); }
     .hero h1 { font-size: 1.6rem; margin-bottom: 12px; letter-spacing: 0.04em; }
     .hero p { color: var(--muted); font-size: 0.95rem; max-width: 540px; margin: 0 auto; }
-    .dir-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-      gap: 16px;
-    }
-    .dir-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 24px;
-      cursor: pointer;
-      transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s;
-      text-align: left;
-    }
+    .dir-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; }
+    .dir-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 22px; cursor: pointer; transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s; text-align: left; }
     .dir-card:hover { transform: translateY(-2px); border-color: var(--accent); box-shadow: 0 6px 18px rgba(166,110,56,0.1); }
     .dir-card .tag { font-size: 0.75rem; color: var(--accent); font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
-    .dir-card h2 { font-size: 1.25rem; margin: 4px 0 8px; }
-    .dir-card p { font-size: 0.88rem; color: var(--muted); }
-
+    .dir-card h2 { font-size: 1.2rem; margin: 4px 0 8px; }
+    .dir-card p { font-size: 0.86rem; color: var(--muted); }
     .sec-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; border-bottom: 1px dashed var(--border); padding-bottom: 12px; flex-wrap: wrap; gap: 10px; }
     .sec-head h2 { font-size: 1.4rem; }
     .back-btn { background: var(--surface); border: 1px solid var(--border); padding: 6px 14px; border-radius: 20px; font-size: 0.85rem; cursor: pointer; color: var(--text); }
-
     .filters { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 20px; }
-    .pill {
-      background: var(--surface); border: 1px solid var(--border); border-radius: 20px;
-      padding: 6px 14px; font-size: 0.85rem; cursor: pointer; color: var(--muted);
-    }
+    .pill { background: var(--surface); border: 1px solid var(--border); border-radius: 20px; padding: 6px 14px; font-size: 0.85rem; cursor: pointer; color: var(--muted); }
     .pill.active { background: var(--accent); color: #fff; border-color: var(--accent); }
-
     .works-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 20px; }
-    .work-card {
-      background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
-      overflow: hidden; cursor: pointer; transition: transform 0.2s;
-      display: flex; flex-direction: column; position: relative;
-    }
+    .work-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; cursor: pointer; transition: transform 0.2s; display: flex; flex-direction: column; position: relative; }
     .work-card:hover { transform: translateY(-3px); }
-    .work-img-wrap { position: relative; width: 100%; height: 200px; background: #EFECE6; }
+    .work-img-wrap { position: relative; width: 100%; height: 210px; background: #EFECE6; }
     .work-img { width: 100%; height: 100%; object-fit: cover; display: block; }
-    .photo-badge {
-      position: absolute; bottom: 8px; right: 8px;
-      background: rgba(44,37,32,0.75); color: #fff;
-      font-size: 0.72rem; padding: 2px 8px; border-radius: 12px;
-    }
+    .photo-badge { position: absolute; bottom: 8px; right: 8px; background: rgba(44,37,32,0.75); color: #fff; font-size: 0.72rem; padding: 2px 8px; border-radius: 12px; }
     .work-body { padding: 16px; flex: 1; display: flex; flex-direction: column; }
     .work-meta { font-size: 0.78rem; color: var(--accent); font-weight: 700; margin-bottom: 4px; }
     .work-title { font-size: 1.05rem; font-weight: 700; margin-bottom: 8px; }
     .work-desc { font-size: 0.86rem; color: var(--muted); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
-
     .tools-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; }
-    .tool-card {
-      background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
-      overflow: hidden; display: flex; flex-direction: column;
-    }
-    .tool-img {
-      width: 100%; height: 180px; object-fit: cover; background: #EFECE6; display: block;
-      border-bottom: 1px solid var(--border);
-    }
+    .tool-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; display: flex; flex-direction: column; }
+    .tool-img { width: 100%; height: 190px; object-fit: cover; background: #EFECE6; display: block; border-bottom: 1px solid var(--border); }
     .tool-body { padding: 18px; flex: 1; }
     .tool-top { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px; gap: 8px; }
     .tool-name { font-weight: 700; font-size: 1.05rem; }
     .tool-stars { color: var(--accent); font-size: 0.88rem; font-weight: 700; white-space: nowrap; }
     .tool-text { font-size: 0.88rem; color: var(--muted); }
-
-    .modal-bg {
-      display: none; position: fixed; inset: 0; background: rgba(44,37,32,0.65);
-      z-index: 100; padding: 16px; overflow-y: auto; align-items: flex-start; justify-content: center;
-    }
+    .modal-bg { display: none; position: fixed; inset: 0; background: rgba(44,37,32,0.65); z-index: 100; padding: 16px; overflow-y: auto; align-items: flex-start; justify-content: center; }
     .modal-bg.open { display: flex; }
-    .modal-box {
-      background: var(--surface); max-width: 640px; width: 100%; border-radius: 14px;
-      overflow: hidden; box-shadow: 0 12px 32px rgba(0,0,0,0.25); margin: 20px auto;
-    }
-    .modal-gallery { display: flex; flex-direction: column; gap: 6px; background: #EFECE6; }
-    .modal-img { width: 100%; max-height: 440px; object-fit: contain; background: #221D19; display: block; }
+    .modal-box { background: var(--surface); max-width: 680px; width: 100%; border-radius: 14px; overflow: hidden; box-shadow: 0 12px 32px rgba(0,0,0,0.25); margin: 20px auto; }
+    .modal-gallery { display: flex; flex-direction: column; gap: 8px; background: #221D19; }
+    .modal-img { width: 100%; max-height: 520px; object-fit: contain; background: #221D19; display: block; }
     .modal-body { padding: 24px; }
     .modal-specs { background: var(--bg); padding: 12px 16px; border-radius: 8px; font-size: 0.85rem; margin: 12px 0 16px; color: var(--muted); }
+    .modal-desc a { color: var(--accent-dark); text-decoration: underline; word-break: break-all; }
     .close-modal { width: 100%; padding: 12px; background: var(--text); color: #fff; border: none; border-radius: 8px; font-size: 0.95rem; cursor: pointer; margin-top: 20px; }
-
     .note-box { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 22px; margin-bottom: 16px; }
     .note-box h3 { font-size: 1.1rem; margin-bottom: 8px; color: var(--accent-dark); }
     footer { text-align: center; padding: 24px; font-size: 0.8rem; color: var(--muted); border-top: 1px solid var(--border); }
   </style>
 </head>
 <body>
-
 <header>
   <div class="header-inner">
-    <a class="site-title" onclick="showView('home')">
-      <span>[自作レザークラフト]</span>
-      よっこらしょ
-    </a>
+    <a class="site-title" onclick="showView('home')"><span>[自作レザークラフト]</span>よっこらしょ</a>
     <nav id="mainNav">
       <button onclick="showView('home')" data-view="home" class="active">トップ</button>
       <button onclick="showView('works')" data-view="works">作品集</button>
+      <button onclick="showView('tutorials')" data-view="tutorials">作り方</button>
       <button onclick="showView('tools')" data-view="tools">道具紹介</button>
       <button onclick="showView('about')" data-view="about">はじめに</button>
     </nav>
   </div>
 </header>
-
 <main>
   <section id="view-home" class="view active">
     <div class="hero">
@@ -181,38 +90,23 @@
       <p>自作のレザークラフト（革細工）作品を紹介しているホームページです。<br>のんびり見ていってください。</p>
     </div>
     <div class="dir-grid">
-      <div class="dir-card" onclick="showView('works')">
-        <div class="tag">Gallery</div>
-        <h2>作品集</h2>
-        <p>小銭入れ・長財布・キーケースなど、これまでに仕立てた革作品の記録です。</p>
-      </div>
-      <div class="dir-card" onclick="showView('tools')">
-        <div class="tag">Tools & Review</div>
-        <h2>道具紹介</h2>
-        <p>使用頻度（★☆☆〜★★★）と本音メモ付き。半田ごてや騒音対策などの工夫も。</p>
-      </div>
-      <div class="dir-card" onclick="showView('about')">
-        <div class="tag">About</div>
-        <h2>はじめに・作り方メモ</h2>
-        <p>当サイトについてと、A4切革の活用やコバ磨きのちょっとしたコツ。</p>
-      </div>
+      <div class="dir-card" onclick="showView('works')"><div class="tag">Gallery</div><h2>作品集</h2><p>小銭入れ・長財布・キーケースなど、これまでに仕立てた革作品の記録です。</p></div>
+      <div class="dir-card" onclick="showView('tutorials')"><div class="tag">How to Make</div><h2>作り方・製作過程</h2><p>財布やキーケースの製作工程・解体過程など、実際の仕立て手順の記録です。</p></div>
+      <div class="dir-card" onclick="showView('tools')"><div class="tag">Tools & Review</div><h2>道具紹介</h2><p>使用頻度（★☆☆〜★★★）と本音メモ付き。半田ごてや騒音対策などの工夫も。</p></div>
+      <div class="dir-card" onclick="showView('about')"><div class="tag">About</div><h2>はじめに・メモ</h2><p>当サイトについてと、A4切革の活用やコバ磨きのちょっとしたコツ。</p></div>
     </div>
   </section>
-
   <section id="view-works" class="view">
-    <div class="sec-head">
-      <h2>作品集</h2>
-      <button class="back-btn" onclick="showView('home')">← トップへ戻る</button>
-    </div>
+    <div class="sec-head"><h2>作品集</h2><button class="back-btn" onclick="showView('home')">← トップへ戻る</button></div>
     <div class="filters" id="workFilters"></div>
     <div class="works-grid" id="worksGrid">読み込み中...</div>
   </section>
-
+  <section id="view-tutorials" class="view">
+    <div class="sec-head"><h2>作り方・製作過程</h2><button class="back-btn" onclick="showView('home')">← トップへ戻る</button></div>
+    <div class="works-grid" id="tutorialsGrid">読み込み中...</div>
+  </section>
   <section id="view-tools" class="view">
-    <div class="sec-head">
-      <h2>道具紹介</h2>
-      <button class="back-btn" onclick="showView('home')">← トップへ戻る</button>
-    </div>
+    <div class="sec-head"><h2>道具紹介</h2><button class="back-btn" onclick="showView('home')">← トップへ戻る</button></div>
     <div class="filters" id="toolFilters">
       <button class="pill active" onclick="renderTools('all', this)">すべて表示</button>
       <button class="pill" onclick="renderTools('★★★', this)">使用頻度：★★★</button>
@@ -221,27 +115,13 @@
     </div>
     <div class="tools-grid" id="toolsGrid">読み込み中...</div>
   </section>
-
   <section id="view-about" class="view">
-    <div class="sec-head">
-      <h2>はじめに・作り方メモ</h2>
-      <button class="back-btn" onclick="showView('home')">← トップへ戻る</button>
-    </div>
-    <div class="note-box">
-      <h3>このサイトについて</h3>
-      <p>自作のレザークラフト（革細工）作品を紹介しているホームページです。A4サイズの切革から作れる低コストで実用的な小物づくりを中心に、のんびりマイペースに記録を残しています。</p>
-    </div>
-    <div class="note-box">
-      <h3>A4切革1枚で作る小銭入れの工夫</h3>
-      <p>メインの大きなパーツを両面貼りにして全体的に丈夫感を出しつつ、カードと三つ折りの札が数枚入るサイズに設計しています。A4サイズの切革を買うだけで作れるため、色々な革やカラーのバリエーションを気軽に試せます。</p>
-    </div>
-    <div class="note-box">
-      <h3>集合住宅での静音・コバ処理テクニック</h3>
-      <p>菱目打ちやポンチはハンマーで叩くと騒音になるため、布を巻いて握りながら力を込めて貫通させています。また、コバは水を含ませてから程よく熱した半田ごてでジュウ〜ッと熱して固めると、その後のやすりがけと磨きがぐっと楽になります。</p>
-    </div>
+    <div class="sec-head"><h2>はじめに・作り方メモ</h2><button class="back-btn" onclick="showView('home')">← トップへ戻る</button></div>
+    <div class="note-box"><h3>このサイトについて</h3><p>自作のレザークラフト（革細工）作品を紹介しているホームページです。A4サイズの切革から作れる低コストで実用的な小物づくりを中心に、のんびりマイペースに記録を残しています。</p></div>
+    <div class="note-box"><h3>A4切革1枚で作る小銭入れの工夫</h3><p>メインの大きなパーツを両面貼りにして全体的に丈夫感を出しつつ、カードと三つ折りの札が数枚入るサイズに設計しています。A4サイズの切革を買うだけで作れるため、色々な革やカラーのバリエーションを気軽に試せます。</p></div>
+    <div class="note-box"><h3>集合住宅での静音・コバ処理テクニック</h3><p>菱目打ちやポンチはハンマーで叩くと騒音になるため、布を巻いて握りながら力を込めて貫通させています。また、コバは水を含ませてから程よく熱した半田ごてでジュウ〜ッと熱して固めると、その後のやすりがけと磨きがぐっと楽になります。</p></div>
   </section>
 </main>
-
 <div class="modal-bg" id="workModal" onclick="if(event.target===this) closeModal()">
   <div class="modal-box">
     <div id="mGallery" class="modal-gallery"></div>
@@ -249,203 +129,12 @@
       <div id="mCat" class="work-meta"></div>
       <h3 id="mTitle" style="font-size:1.3rem;"></h3>
       <div id="mSpecs" class="modal-specs"></div>
-      <p id="mDesc" style="font-size:0.95rem; white-space:pre-line;"></p>
+      <p id="mDesc" class="modal-desc" style="font-size:0.95rem; white-space:pre-line;"></p>
       <button class="close-modal" onclick="closeModal()">閉じる</button>
     </div>
   </div>
 </div>
-
-<footer>
-  copyright (c) [自作レザークラフト] よっこらしょ All rights reserved.
-</footer>
-
-<script>
-  const SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vTwsGs3bfMkVZYxMQI_OGn2Gyy6x5S7zwhz2_l341jlITjBGv2RO7XarYoZUy2JP9GtM9PTtkteVqrS/pub?output=csv";
-  const FALLBACK_IMG = "https://images.unsplash.com/photo-1627123424574-724758594e93?auto=format&fit=crop&w=800&q=80";
-
-  let allWorks = [];
-  let toolsData = [];
-
-  function showView(name) {
-    document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
-    document.getElementById('view-' + name).classList.add('active');
-    document.querySelectorAll('#mainNav button').forEach(b => {
-      b.classList.toggle('active', b.dataset.view === name);
-    });
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  }
-
-  function parseDateScore(dateStr) {
-    if (!dateStr) return 0;
-    const nums = dateStr.match(/\d+/g);
-    if (!nums || nums.length < 3) return 0;
-    const y = parseInt(nums[0], 10);
-    const m = parseInt(nums[1], 10);
-    const d = parseInt(nums[2], 10);
-    if (isNaN(y) || isNaN(m) || isNaN(d)) return 0;
-    return y * 10000 + m * 100 + d;
-  }
-
-  function convertSingleUrl(url) {
-    if (!url) return "";
-    const match = url.match(/\/d\/([a-zA-Z0-9_-]+)/) || url.match(/id=([a-zA-Z0-9_-]+)/);
-    if (match && url.includes("drive.google.com")) {
-      return `https://lh3.googleusercontent.com/d/${match[1]}=w1000`;
-    }
-    return url;
-  }
-
-  function parseImageUrls(raw) {
-    if (!raw) return [FALLBACK_IMG];
-    const urls = raw.split(',').map(u => convertSingleUrl(u.trim())).filter(Boolean);
-    return urls.length ? urls : [FALLBACK_IMG];
-  }
-
-  function parseCSV(text) {
-    const rows = [];
-    let row = [], cell = '', inQuotes = false;
-    for (let i = 0; i < text.length; i++) {
-      const c = text[i], next = text[i+1];
-      if (inQuotes) {
-        if (c === '"' && next === '"') { cell += '"'; i++; }
-        else if (c === '"') { inQuotes = false; }
-        else { cell += c; }
-      } else {
-        if (c === '"') { inQuotes = true; }
-        else if (c === ',') { row.push(cell.trim()); cell = ''; }
-        else if (c === '\n' || (c === '\r' && next === '\n')) {
-          row.push(cell.trim()); rows.push(row); row = []; cell = '';
-          if (c === '\r') i++;
-        } else { cell += c; }
-      }
-    }
-    if (cell || row.length) { row.push(cell.trim()); rows.push(row); }
-    return rows;
-  }
-
-  async function initSite() {
-    let legacyWorks = [];
-    try {
-      const legRes = await fetch("legacy_data.json");
-      if (legRes.ok) {
-        const legJson = await legRes.json();
-        legacyWorks = (legJson.works || []).map(w => ({
-          ...w,
-          images: (w.images && w.images.length) ? w.images : [FALLBACK_IMG]
-        }));
-        toolsData = legJson.tools || [];
-      }
-    } catch (e) {
-      console.log("legacy_data.json 読み込みスキップ", e);
-    }
-
-    let sheetWorks = [];
-    try {
-      const res = await fetch(SHEET_CSV_URL);
-      const csvText = await res.text();
-      const rows = parseCSV(csvText);
-      if (rows.length > 1) {
-        const headers = rows[0].map(h => h.toLowerCase());
-        sheetWorks = rows.slice(1).filter(r => r.some(v => v)).map(r => {
-          const obj = {};
-          headers.forEach((h, idx) => obj[h] = r[idx] || "");
-          return {
-            date: obj.date || obj["製作日"] || "",
-            category: obj.category || obj["カテゴリー"] || "その他",
-            title: obj.title || obj["作品タイトル"] || "無題の作品",
-            leather: obj.leather || obj["使用した革"] || "",
-            size: obj.size || obj["サイズ"] || "",
-            images: parseImageUrls(obj.image || obj["作品写真"] || ""),
-            comment: obj.comment || obj["解説コメント"] || ""
-          };
-        }).reverse();
-      }
-    } catch (e) {
-      console.log("スプレッドシート読み込みスキップ", e);
-    }
-
-    allWorks = [...sheetWorks, ...legacyWorks].sort((a, b) => {
-      return parseDateScore(b.date) - parseDateScore(a.date);
-    });
-
-    initWorkFilters();
-    renderWorks('all');
-    renderTools('all');
-  }
-
-  function initWorkFilters() {
-    const cats = ['all', ...new Set(allWorks.map(w => w.category).filter(Boolean))];
-    const container = document.getElementById('workFilters');
-    container.innerHTML = cats.map((c, idx) =>
-      `<button class="pill ${idx===0?'active':''}" onclick="renderWorks('${c}', this)">${c==='all'?'すべて':c}</button>`
-    ).join('');
-  }
-
-  function renderWorks(cat, btn) {
-    if (btn) {
-      document.querySelectorAll('#workFilters .pill').forEach(p => p.classList.remove('active'));
-      btn.classList.add('active');
-    }
-    const list = cat === 'all' ? allWorks : allWorks.filter(w => w.category === cat);
-    const grid = document.getElementById('worksGrid');
-    grid.innerHTML = list.map(w => `
-      <div class="work-card" onclick="openModal(${allWorks.indexOf(w)})">
-        <div class="work-img-wrap">
-          <img class="work-img" src="${w.images[0]}" alt="${w.title}" onerror="this.src='${FALLBACK_IMG}'">
-          ${w.images.length > 1 ? `<span class="photo-badge">写真 ${w.images.length}枚</span>` : ''}
-        </div>
-        <div class="work-body">
-          <div class="work-meta">${w.category} ｜ ${w.date}</div>
-          <div class="work-title">${w.title}</div>
-          <div class="work-desc">${w.comment}</div>
-        </div>
-      </div>
-    `).join('');
-  }
-
-  function openModal(idx) {
-    const w = allWorks[idx];
-    document.getElementById('mGallery').innerHTML = w.images.map(src =>
-      `<img class="modal-img" src="${src}" alt="${w.title}" onerror="this.src='${FALLBACK_IMG}'">`
-    ).join('');
-    document.getElementById('mCat').textContent = `${w.category} ｜ ${w.date}`;
-    document.getElementById('mTitle').textContent = w.title;
-    document.getElementById('mSpecs').innerHTML = `<strong>使用した革：</strong>${w.leather || '未記載'}<br><strong>サイズ：</strong>${w.size || '未記載'}`;
-    document.getElementById('mDesc').textContent = w.comment;
-    document.getElementById('workModal').classList.add('open');
-  }
-
-  function closeModal() {
-    document.getElementById('workModal').classList.remove('open');
-  }
-
-  function renderTools(freq, btn) {
-    if (btn) {
-      document.querySelectorAll('#toolFilters .pill').forEach(p => p.classList.remove('active'));
-      btn.classList.add('active');
-    }
-    const list = freq === 'all' ? toolsData : toolsData.filter(t => t.freq === freq);
-    document.getElementById('toolsGrid').innerHTML = list.map(t => {
-      const imgSrc = convertSingleUrl(t.img);
-      return `
-        <div class="tool-card">
-          ${imgSrc ? `<img class="tool-img" src="${imgSrc}" alt="${t.name}" onerror="this.style.display='none'">` : ''}
-          <div class="tool-body">
-            <div class="tool-top">
-              <div class="tool-name">${t.name}</div>
-              <div class="tool-stars">使用頻度：${t.freq}</div>
-            </div>
-            <div class="tool-text">${t.text}</div>
-          </div>
-        </div>
-      `;
-    }).join('');
-  }
-
-  initSite();
-</script>
-</body>
-</html>
+<footer>copyright (c) [自作レザークラフト] よっこらしょ All rights reserved.</footer>
 <script>
   const SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vTwsGs3bfMkVZYxMQI_OGn2Gyy6x5S7zwhz2_l341jlITjBGv2RO7XarYoZUy2JP9GtM9PTtkteVqrS/pub?output=csv";
   const FALLBACK_IMG = "https://images.unsplash.com/photo-1627123424574-724758594e93?auto=format&fit=crop&w=800&q=80";
@@ -566,7 +255,7 @@
     grid.innerHTML = tutorialsData.map((t, idx) => `
       <div class="work-card" onclick="openTutorialModal(${idx})">
         <div class="work-img-wrap">
-          <img class="work-img" src="${(t.images && t.images[0]) || FALLBACK_IMG}" alt="${t.title}" onerror="this.src='${FALLBACK_IMG}'">
+          <img class="work-img" src="${(t.images && t.images.length) ? t.images[0] : FALLBACK_IMG}" alt="${t.title}" onerror="this.src='${FALLBACK_IMG}'">
           ${t.images && t.images.length > 1 ? `<span class="photo-badge">工程写真 ${t.images.length}枚</span>` : ''}
         </div>
         <div class="work-body">
