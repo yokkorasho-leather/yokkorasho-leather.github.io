@@ -73,6 +73,13 @@
   </div>
 </main>
 <div id="toast" class="toast"></div>
+<div id="linkModal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.6); z-index:300; padding:16px; align-items:center; justify-content:center;">
+  <div style="background:#fff; max-width:480px; width:100%; border-radius:12px; padding:20px; max-height:80vh; overflow-y:auto;">
+    <h3 style="margin-bottom:10px; font-size:1.05rem;">リンク先の記事を選択</h3>
+    <div id="linkPickerList"></div>
+    <button class="btn-sub" style="width:100%; margin-top:12px;" onclick="document.getElementById('linkModal').style.display='none'">キャンセル</button>
+  </div>
+</div>
 <script>
   const OWNER = "yokkorasho-leather";
   const REPO = "yokkorasho-leather.github.io";
@@ -95,7 +102,34 @@
     const val = document.getElementById("tokenInput").value.trim();
     if (!val) return;
     localStorage.setItem("yk_gh_token", val);
-    initAdmin();
+    let linkTargetId = "";
+  function openLinkPicker(targetId) {
+    linkTargetId = targetId;
+    const listEl = document.getElementById("linkPickerList");
+    let itemsHtml = "<div style='font-size:0.8rem; font-weight:700; color:var(--accent); margin:8px 0 4px;'>▼ 作り方・製作過程</div>";
+    (siteData.tutorials || []).forEach(t => {
+      itemsHtml += `<div style="padding:8px; border-bottom:1px solid #eee; cursor:pointer; font-size:0.9rem;" onclick="insertInternalLink('tutorial', '${esc(t.title)}')">${esc(t.title)}</div>`;
+    });
+    itemsHtml += "<div style='font-size:0.8rem; font-weight:700; color:var(--accent); margin:12px 0 4px;'>▼ 作品集</div>";
+    (siteData.works || []).forEach(w => {
+      itemsHtml += `<div style="padding:8px; border-bottom:1px solid #eee; cursor:pointer; font-size:0.9rem;" onclick="insertInternalLink('work', '${esc(w.title)}')">${esc(w.title)}</div>`;
+    });
+    listEl.innerHTML = itemsHtml;
+    document.getElementById("linkModal").style.display = "flex";
+  }
+
+  function insertInternalLink(type, title) {
+    const ta = document.getElementById(linkTargetId);
+    if (ta) {
+      const tag = `[[INTERNAL:${type}:${title}|${title}を見る]]`;
+      const pos = ta.selectionStart || ta.value.length;
+      ta.value = ta.value.slice(0, pos) + tag + ta.value.slice(pos);
+      ta.dispatchEvent(new Event('input'));
+    }
+    document.getElementById("linkModal").style.display = "none";
+  }
+
+  initAdmin();
   }
   function clearToken() {
     localStorage.removeItem("yk_gh_token");
@@ -208,7 +242,13 @@
             <div class="field"><label>使用した革</label><input id="fLeather" value="${esc(item.leather)}"></div>
             <div class="field"><label>サイズ</label><input id="fSize" value="${esc(item.size)}"></div>
           </div>
-          <div class="field"><label>解説コメント</label><textarea id="fComment">${esc(item.comment)}</textarea></div>
+          <div class="field">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+              <label style="margin:0;">解説コメント（URLは自動リンク化）</label>
+              <button type="button" class="btn-sub" style="padding:3px 8px; font-size:0.75rem;" onclick="openLinkPicker('fComment')">🔗 作品・作り方リンク挿入</button>
+            </div>
+            <textarea id="fComment">${esc(item.comment)}</textarea>
+          </div>
           <div class="field">
             <label>写真（複数枚OK）</label>
             <input type="file" accept="image/*" multiple onchange="uploadWorkImages(event)">
@@ -299,13 +339,14 @@
         <div class="block-head">
           <span>${b.type === "text" ? "文章ブロック" : "写真ブロック"} #${i+1}</span>
           <div style="display:flex; gap:4px;">
+            ${b.type === "text" ? `<button class="btn-sub" onclick="openLinkPicker('tutBlock_${i}')">🔗 リンク</button>` : ""}
             <button class="btn-sub" onclick="moveTutBlock(${i}, -1)">↑</button>
             <button class="btn-sub" onclick="moveTutBlock(${i}, 1)">↓</button>
             <button class="btn-del" onclick="delTutBlock(${i})">削除</button>
           </div>
         </div>
         ${b.type === "text"
-          ? `<textarea oninput="siteData.tutorials[editingIdx].blocks[${i}].content=this.value" style="width:100%; min-height:80px; padding:8px; border:1px solid var(--border); border-radius:6px;">${esc(b.content)}</textarea>`
+          ? `<textarea id="tutBlock_${i}" oninput="siteData.tutorials[editingIdx].blocks[${i}].content=this.value" style="width:100%; min-height:80px; padding:8px; border:1px solid var(--border); border-radius:6px;">${esc(b.content)}</textarea>`
           : `<img src="${b.src}" style="max-height:180px; border-radius:6px; display:block;">`}
       </div>
     `).join("");
@@ -384,6 +425,33 @@
     } finally {
       btn.disabled = false; btn.textContent = "サイトに公開（保存）";
     }
+  }
+
+  let linkTargetId = "";
+  function openLinkPicker(targetId) {
+    linkTargetId = targetId;
+    const listEl = document.getElementById("linkPickerList");
+    let itemsHtml = "<div style='font-size:0.8rem; font-weight:700; color:var(--accent); margin:8px 0 4px;'>▼ 作り方・製作過程</div>";
+    (siteData.tutorials || []).forEach(t => {
+      itemsHtml += `<div style="padding:8px; border-bottom:1px solid #eee; cursor:pointer; font-size:0.9rem;" onclick="insertInternalLink('tutorial', '${esc(t.title)}')">${esc(t.title)}</div>`;
+    });
+    itemsHtml += "<div style='font-size:0.8rem; font-weight:700; color:var(--accent); margin:12px 0 4px;'>▼ 作品集</div>";
+    (siteData.works || []).forEach(w => {
+      itemsHtml += `<div style="padding:8px; border-bottom:1px solid #eee; cursor:pointer; font-size:0.9rem;" onclick="insertInternalLink('work', '${esc(w.title)}')">${esc(w.title)}</div>`;
+    });
+    listEl.innerHTML = itemsHtml;
+    document.getElementById("linkModal").style.display = "flex";
+  }
+
+  function insertInternalLink(type, title) {
+    const ta = document.getElementById(linkTargetId);
+    if (ta) {
+      const tag = `[[INTERNAL:${type}:${title}|${title}を見る]]`;
+      const pos = ta.selectionStart || ta.value.length;
+      ta.value = ta.value.slice(0, pos) + tag + ta.value.slice(pos);
+      ta.dispatchEvent(new Event('input'));
+    }
+    document.getElementById("linkModal").style.display = "none";
   }
 
   initAdmin();
