@@ -321,6 +321,86 @@
 
   function closeModal() { document.getElementById('workModal').classList.remove('open'); }
 
+  function renderTools(freq = 'all') {
+  const grid = document.getElementById('toolsGrid');
+  if (!grid) return;
+  const list = freq === 'all' ? toolsData : toolsData.filter(t => t.freq === freq);
+  grid.innerHTML = list.map(t => {
+    const realIdx = toolsData.indexOf(t);
+    const hasBlocks = t.blocks && t.blocks.length > 1;
+    const summary = hasBlocks
+      ? (t.text || '').slice(0, 110) + ((t.text || '').length > 110 ? '…' : '')
+      : (t.text || '');
+    const imgSrc = t.img || (t.images && t.images[0]) || '';
+    return `
+      <div class="tool-card" style="${hasBlocks ? 'cursor:pointer;' : ''}" ${hasBlocks ? `onclick="openToolModal(${realIdx})"` : ''}>
+        ${imgSrc ? `<img src="${imgSrc}" alt="${t.name}" loading="lazy">` : ''}
+        <div class="tool-body">
+          <div class="tool-header">
+            <h3>${t.name}</h3>
+            <span class="freq">使用頻度：${t.freq || ''}</span>
+          </div>
+          <p style="white-space:pre-wrap;">${hasBlocks ? summary : (typeof linkifyText === 'function' ? linkifyText(summary) : summary)}</p>
+          ${hasBlocks ? `<div style="margin-top:12px; color:var(--accent); font-weight:700; font-size:0.9rem;">📖 写真・解説をすべて見る（全${(t.images || []).length}枚） →</div>` : ''}
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function renderTutorials() {
+    const grid = document.getElementById('tutorialsGrid');
+    if (!tutorialsData.length) { grid.innerHTML = "<p>作り方記事はまだありません。</p>"; return; }
+    grid.innerHTML = tutorialsData.map((t, idx) => t.hidden ? '' : `
+      <div class="work-card" onclick="openTutorialModal(${idx})">
+        <div class="work-img-wrap">
+          <img class="work-img" src="${(t.images && t.images.length) ? t.images[0] : FALLBACK_IMG}" alt="${t.title}" onerror="this.src='${FALLBACK_IMG}'">
+          ${t.images && t.images.length > 1 ? `<span class="photo-badge">工程写真 ${t.images.length}枚</span>` : ''}
+        </div>
+        <div class="work-body">
+          <div class="work-meta">作り方・製作過程</div>
+          <div class="work-title">${t.title}</div>
+          <div class="work-desc">${t.text}</div>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  function openWorkModal(idx) {
+    const w = allWorks[idx];
+    document.getElementById('mGallery').innerHTML = w.images.map(src => `<img class="modal-img" src="${src}" alt="${w.title}" onerror="this.src='${FALLBACK_IMG}'">`).join('');
+    document.getElementById('mCat').textContent = `${w.category} ｜ ${w.date}`;
+    document.getElementById('mTitle').textContent = w.title;
+    const specs = document.getElementById('mSpecs'); specs.style.display = "block";
+    specs.innerHTML = `<strong>使用した革：</strong>${w.leather || '未記載'}<br><strong>サイズ：</strong>${w.size || '未記載'}`;
+    document.getElementById('mDesc').innerHTML = linkify(w.comment);
+    document.getElementById('workModal').classList.add('open');
+  }
+
+  function openTutorialModal(idx) {
+    const t = tutorialsData[idx];
+    document.getElementById('mCat').textContent = "作り方・製作過程";
+    document.getElementById('mTitle').textContent = t.title;
+    document.getElementById('mSpecs').style.display = "none";
+    if (t.blocks && t.blocks.length) {
+      document.getElementById('mGallery').innerHTML = '';
+      document.getElementById('mDesc').innerHTML = t.blocks.map(b => {
+        if (b.type === 'image') {
+          return `<img src="${b.src}" alt="${t.title}" style="width:100%; max-height:460px; object-fit:contain; background:#221D19; border-radius:8px; margin:14px 0; display:block;" onerror="this.style.display='none'">`;
+        } else {
+          return `<div style="margin:8px 0;">${linkify(b.content)}</div>`;
+        }
+      }).join('');
+    } else {
+      const imgs = (t.images && t.images.length) ? t.images : [FALLBACK_IMG];
+      document.getElementById('mGallery').innerHTML = imgs.map(src => `<img class="modal-img" src="${src}" alt="${t.title}" onerror="this.src='${FALLBACK_IMG}'">`).join('');
+      document.getElementById('mDesc').innerHTML = linkify(t.text);
+    }
+    document.getElementById('workModal').classList.add('open');
+  }
+
+  function closeModal() { document.getElementById('workModal').classList.remove('open'); }
+
   function renderTools(freq, btn) {
     if (btn) { document.querySelectorAll('#toolFilters .pill').forEach(p => p.classList.remove('active')); btn.classList.add('active'); }
     const list = freq === 'all' ? toolsData : toolsData.filter(t => t.freq === freq);
@@ -339,10 +419,10 @@ function openToolModal(idx) {
   if (!body) return;
   const blocksHtml = (t.blocks || []).map(b =>
     b.type === 'image'
-      ? `<img src="${b.src}" style="width:100%; border-radius:8px; margin:12px 0; display:block;">`
-      : `<p style="white-space:pre-wrap; margin:12px 0; line-height:1.8;">${typeof linkifyText === 'function' ? linkifyText(b.content) : b.content}</p>`
+      ? `<img src="${b.src}" style="width:100%; border-radius:8px; margin:14px 0; display:block;">`
+      : `<p style="white-space:pre-wrap; margin:12px 0; line-height:1.85;">${typeof linkifyText === 'function' ? linkifyText(b.content) : b.content}</p>`
   ).join('');
-  body.innerHTML = `<h2 style="margin-bottom:8px;">${t.name}</h2><div style="color:var(--accent); font-weight:700; margin-bottom:14px;">使用頻度：${t.freq || ''}</div>${blocksHtml}`;
+  body.innerHTML = `<h2 style="margin-bottom:6px; font-size:1.3rem;">${t.name}</h2><div style="color:var(--accent); font-weight:700; margin-bottom:14px; font-size:0.9rem;">使用頻度：${t.freq || ''}</div>${blocksHtml}`;
   const modal = document.getElementById('detailModal') || document.getElementById('modal');
   if (modal) modal.style.display = 'flex';
 }
