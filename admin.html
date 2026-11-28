@@ -178,7 +178,7 @@
       const title = currentTab === "tools" ? item.name : item.title;
       const hiddenTag = item.hidden ? `<span style="background:#EAE4DC; color:#6E6259; padding:1px 6px; border-radius:4px; font-size:0.7rem; margin-right:4px;">限定公開</span>` : "";
       const sub = hiddenTag + (currentTab === "works" ? `${item.category} ｜ ${item.date}` :
-                  currentTab === "tutorials" ? `ブロック数: ${(item.blocks || []).length}` : `使用頻度: ${item.freq}`;
+                  currentTab === "tutorials" ? `ブロック数: ${(item.blocks || []).length}` : `使用頻度: ${item.freq}`);
       return `
         <div class="card">
           <div class="card-info" onclick="openEditor(${idx})" style="cursor:pointer;">
