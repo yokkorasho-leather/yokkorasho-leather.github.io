@@ -275,6 +275,17 @@
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
+  function parseDateScore(dateStr) {
+    if (!dateStr) return 0;
+    const nums = dateStr.match(/\d+/g);
+    if (!nums || nums.length < 3) return 0;
+    const y = parseInt(nums[0], 10);
+    const m = parseInt(nums[1], 10);
+    const d = parseInt(nums[2], 10);
+    if (isNaN(y) || isNaN(m) || isNaN(d)) return 0;
+    return y * 10000 + m * 100 + d;
+  }
+
   function convertSingleUrl(url) {
     if (!url) return "";
     const match = url.match(/\/d\/([a-zA-Z0-9_-]+)/) || url.match(/id=([a-zA-Z0-9_-]+)/);
@@ -353,7 +364,10 @@
       console.log("スプレッドシート読み込みスキップ", e);
     }
 
-    allWorks = [...sheetWorks, ...legacyWorks];
+    allWorks = [...sheetWorks, ...legacyWorks].sort((a, b) => {
+      return parseDateScore(b.date) - parseDateScore(a.date);
+    });
+
     initWorkFilters();
     renderWorks('all');
     renderTools('all');
