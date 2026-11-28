@@ -69,7 +69,11 @@
     <div id="editArea"></div>
     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
       <h3 id="listTitle">作品一覧</h3>
-      <button class="btn" onclick="createNewItem()">＋ 新規追加</button>
+      <div style="display:flex; gap:6px; flex-wrap:wrap;">
+        <button class="btn-sub" onclick="exportCurrentCSV()">📥 CSV出力</button>
+        <label class="btn-sub" style="display:inline-flex; align-items:center; cursor:pointer;">📤 CSV読込<input type="file" accept=".csv,text/csv" style="display:none;" onchange="importCurrentCSV(event)"></label>
+        <button class="btn" onclick="createNewItem()">＋ 新規追加</button>
+      </div>
     </div>
     <div id="listArea">読み込み中...</div>
   </div>
@@ -129,6 +133,114 @@
       ta.dispatchEvent(new Event('input'));
     }
     document.getElementById("linkModal").style.display = "none";
+  }
+
+  function toCsvCell(val) {
+    const s = String(val ?? "");
+    return (s.includes('"') || s.includes(',') || s.includes('\n') || s.includes('\r')) ? '"' + s.replace(/"/g, '""') + '"' : s;
+  }
+
+  function parseCsvText(text) {
+    text = text.replace(/^\uFEFF/, "");
+    const rows = []; let row = [], cell = '', inQuotes = false;
+    for (let i = 0; i < text.length; i++) {
+      const c = text[i], next = text[i+1];
+      if (inQuotes) {
+        if (c === '"' && next === '"') { cell += '"'; i++; }
+        else if (c === '"') inQuotes = false;
+        else cell += c;
+      } else {
+        if (c === '"') inQuotes = true;
+        else if (c === ',') { row.push(cell); cell = ''; }
+        else if (c === '\n' || (c === '\r' && next === '\n')) { row.push(cell); rows.push(row); row = []; cell = ''; if (c === '\r') i++; }
+        else cell += c;
+      }
+    }
+    if (cell || row.length) { row.push(cell); rows.push(row); }
+    return rows.filter(r => r.some(v => v.trim() !== ""));
+  }
+
+  function exportCurrentCSV() {
+    let rows = [];
+    if (currentTab === "works") {
+      rows.push(["製作日", "カテゴリー", "タイトル", "使用した革", "サイズ", "限定公開", "画像パス", "解説コメント"]);
+      (siteData.works || []).forEach(w => {
+        rows.push([w.date, w.category, w.title, w.leather, w.size, w.hidden ? "1" : "", (w.images || []).join(", "), w.comment]);
+      });
+    } else if (currentTab === "tools") {
+      rows.push(["道具名", "使用頻度", "画像パス", "レビュー解説"]);
+      (siteData.tools || []).forEach(t => {
+        rows.push([t.name, t.freq, t.img, t.text]);
+      });
+    } else if (currentTab === "tutorials") {
+      rows.push(["タイトル", "限定公開", "工程ブロック"]);
+      (siteData.tutorials || []).forEach(t => {
+        const blocksStr = (t.blocks || []).map(b => b.type === "image" ? `[IMG:${b.src}]` : b.content).join("\n---\n");
+        rows.push([t.title, t.hidden ? "1" : "", blocksStr]);
+      });
+    }
+    const csvContent = "\uFEFF" + rows.map(r => r.map(toCsvCell).join(",")).join("\r\n");
+    const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `yokkorasho_${currentTab}_${new Date().toISOString().slice(0,10)}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+    showToast("CSVをダウンロードしました");
+  }
+
+  function importCurrentCSV(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      const rows = parseCsvText(reader.result);
+      if (rows.length < 2) { alert("CSVデータが空か形式が正しくありません"); return; }
+      const body = rows.slice(1);
+      if (!confirm(`${body.length}件のデータで現在の「${currentTab}」一覧を上書き読み込みしますか？\n（※「サイトに公開」を押すまで本番には反映されません）`)) return;
+
+      if (currentTab === "works") {
+        siteData.works = body.map(r => ({
+          date: (r[0] || "").trim(),
+          category: (r[1] || "その他").trim(),
+          title: (r[2] || "無題の作品").trim(),
+          leather: (r[3] || "").trim(),
+          size: (r[4] || "").trim(),
+          hidden: ["1", "true", "yes", "限定", "非表示"].includes((r[5] || "").trim().toLowerCase()),
+          images: (r[6] || "").split(",").map(s => s.trim()).filter(Boolean),
+          comment: r[7] || ""
+        }));
+      } else if (currentTab === "tools") {
+        siteData.tools = body.map(r => ({
+          name: (r[0] || "").trim(),
+          freq: (r[1] || "★★★").trim(),
+          img: (r[2] || "").trim(),
+          text: r[3] || ""
+        }));
+      } else if (currentTab === "tutorials") {
+        siteData.tutorials = body.map(r => {
+          const blocks = (r[2] || "").split(/\n---\n/).map(part => {
+            const p = part.trim();
+            const m = p.match(/^\[IMG:(.+)\]$/);
+            return m ? { type: "image", src: m[1].trim() } : { type: "text", content: p };
+          }).filter(b => b.type === "image" || b.content);
+          return {
+            title: (r[0] || "無題の作り方").trim(),
+            hidden: ["1", "true", "yes", "限定", "非表示"].includes((r[1] || "").trim().toLowerCase()),
+            blocks: blocks,
+            images: blocks.filter(b => b.type === "image").map(b => b.src),
+            text: blocks.filter(b => b.type === "text").map(b => b.content).join("\n\n")
+          };
+        });
+      }
+      closeEditor();
+      hasUnsaved = true;
+      renderList();
+      showToast("CSVを読み込みました！確認後「サイトに公開」を押してください");
+    };
+    reader.readAsText(file, "UTF-8");
+    e.target.value = "";
   }
 
   initAdmin();
@@ -459,6 +571,114 @@
       ta.dispatchEvent(new Event('input'));
     }
     document.getElementById("linkModal").style.display = "none";
+  }
+
+  function toCsvCell(val) {
+    const s = String(val ?? "");
+    return (s.includes('"') || s.includes(',') || s.includes('\n') || s.includes('\r')) ? '"' + s.replace(/"/g, '""') + '"' : s;
+  }
+
+  function parseCsvText(text) {
+    text = text.replace(/^\uFEFF/, "");
+    const rows = []; let row = [], cell = '', inQuotes = false;
+    for (let i = 0; i < text.length; i++) {
+      const c = text[i], next = text[i+1];
+      if (inQuotes) {
+        if (c === '"' && next === '"') { cell += '"'; i++; }
+        else if (c === '"') inQuotes = false;
+        else cell += c;
+      } else {
+        if (c === '"') inQuotes = true;
+        else if (c === ',') { row.push(cell); cell = ''; }
+        else if (c === '\n' || (c === '\r' && next === '\n')) { row.push(cell); rows.push(row); row = []; cell = ''; if (c === '\r') i++; }
+        else cell += c;
+      }
+    }
+    if (cell || row.length) { row.push(cell); rows.push(row); }
+    return rows.filter(r => r.some(v => v.trim() !== ""));
+  }
+
+  function exportCurrentCSV() {
+    let rows = [];
+    if (currentTab === "works") {
+      rows.push(["製作日", "カテゴリー", "タイトル", "使用した革", "サイズ", "限定公開", "画像パス", "解説コメント"]);
+      (siteData.works || []).forEach(w => {
+        rows.push([w.date, w.category, w.title, w.leather, w.size, w.hidden ? "1" : "", (w.images || []).join(", "), w.comment]);
+      });
+    } else if (currentTab === "tools") {
+      rows.push(["道具名", "使用頻度", "画像パス", "レビュー解説"]);
+      (siteData.tools || []).forEach(t => {
+        rows.push([t.name, t.freq, t.img, t.text]);
+      });
+    } else if (currentTab === "tutorials") {
+      rows.push(["タイトル", "限定公開", "工程ブロック"]);
+      (siteData.tutorials || []).forEach(t => {
+        const blocksStr = (t.blocks || []).map(b => b.type === "image" ? `[IMG:${b.src}]` : b.content).join("\n---\n");
+        rows.push([t.title, t.hidden ? "1" : "", blocksStr]);
+      });
+    }
+    const csvContent = "\uFEFF" + rows.map(r => r.map(toCsvCell).join(",")).join("\r\n");
+    const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `yokkorasho_${currentTab}_${new Date().toISOString().slice(0,10)}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+    showToast("CSVをダウンロードしました");
+  }
+
+  function importCurrentCSV(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      const rows = parseCsvText(reader.result);
+      if (rows.length < 2) { alert("CSVデータが空か形式が正しくありません"); return; }
+      const body = rows.slice(1);
+      if (!confirm(`${body.length}件のデータで現在の「${currentTab}」一覧を上書き読み込みしますか？\n（※「サイトに公開」を押すまで本番には反映されません）`)) return;
+
+      if (currentTab === "works") {
+        siteData.works = body.map(r => ({
+          date: (r[0] || "").trim(),
+          category: (r[1] || "その他").trim(),
+          title: (r[2] || "無題の作品").trim(),
+          leather: (r[3] || "").trim(),
+          size: (r[4] || "").trim(),
+          hidden: ["1", "true", "yes", "限定", "非表示"].includes((r[5] || "").trim().toLowerCase()),
+          images: (r[6] || "").split(",").map(s => s.trim()).filter(Boolean),
+          comment: r[7] || ""
+        }));
+      } else if (currentTab === "tools") {
+        siteData.tools = body.map(r => ({
+          name: (r[0] || "").trim(),
+          freq: (r[1] || "★★★").trim(),
+          img: (r[2] || "").trim(),
+          text: r[3] || ""
+        }));
+      } else if (currentTab === "tutorials") {
+        siteData.tutorials = body.map(r => {
+          const blocks = (r[2] || "").split(/\n---\n/).map(part => {
+            const p = part.trim();
+            const m = p.match(/^\[IMG:(.+)\]$/);
+            return m ? { type: "image", src: m[1].trim() } : { type: "text", content: p };
+          }).filter(b => b.type === "image" || b.content);
+          return {
+            title: (r[0] || "無題の作り方").trim(),
+            hidden: ["1", "true", "yes", "限定", "非表示"].includes((r[1] || "").trim().toLowerCase()),
+            blocks: blocks,
+            images: blocks.filter(b => b.type === "image").map(b => b.src),
+            text: blocks.filter(b => b.type === "text").map(b => b.content).join("\n\n")
+          };
+        });
+      }
+      closeEditor();
+      hasUnsaved = true;
+      renderList();
+      showToast("CSVを読み込みました！確認後「サイトに公開」を押してください");
+    };
+    reader.readAsText(file, "UTF-8");
+    e.target.value = "";
   }
 
   initAdmin();
