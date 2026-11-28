@@ -62,7 +62,6 @@
     .view.active { display: block; }
     @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
 
-    /* Hero & Directory Cards */
     .hero {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -93,12 +92,10 @@
     .dir-card h2 { font-size: 1.25rem; margin: 4px 0 8px; }
     .dir-card p { font-size: 0.88rem; color: var(--muted); }
 
-    /* Section Header */
     .sec-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; border-bottom: 1px dashed var(--border); padding-bottom: 12px; flex-wrap: wrap; gap: 10px; }
     .sec-head h2 { font-size: 1.4rem; }
     .back-btn { background: var(--surface); border: 1px solid var(--border); padding: 6px 14px; border-radius: 20px; font-size: 0.85rem; cursor: pointer; color: var(--text); }
 
-    /* Filter Pills */
     .filters { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 20px; }
     .pill {
       background: var(--surface); border: 1px solid var(--border); border-radius: 20px;
@@ -106,7 +103,6 @@
     }
     .pill.active { background: var(--accent); color: #fff; border-color: var(--accent); }
 
-    /* Works Grid */
     .works-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 20px; }
     .work-card {
       background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
@@ -126,14 +122,13 @@
     .work-title { font-size: 1.05rem; font-weight: 700; margin-bottom: 8px; }
     .work-desc { font-size: 0.86rem; color: var(--muted); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
 
-    /* Tools Grid */
     .tools-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; }
     .tool-card {
       background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
       overflow: hidden; display: flex; flex-direction: column;
     }
     .tool-img {
-      width: 100%; height: 170px; object-fit: cover; background: #EFECE6; display: block;
+      width: 100%; height: 180px; object-fit: cover; background: #EFECE6; display: block;
       border-bottom: 1px solid var(--border);
     }
     .tool-body { padding: 18px; flex: 1; }
@@ -142,7 +137,6 @@
     .tool-stars { color: var(--accent); font-size: 0.88rem; font-weight: 700; white-space: nowrap; }
     .tool-text { font-size: 0.88rem; color: var(--muted); }
 
-    /* Modal */
     .modal-bg {
       display: none; position: fixed; inset: 0; background: rgba(44,37,32,0.65);
       z-index: 100; padding: 16px; overflow-y: auto; align-items: flex-start; justify-content: center;
@@ -181,7 +175,6 @@
 </header>
 
 <main>
-  <!-- トップ（見出しディレクトリ） -->
   <section id="view-home" class="view active">
     <div class="hero">
       <h1>手縫いで作る、日常の革小物</h1>
@@ -206,7 +199,6 @@
     </div>
   </section>
 
-  <!-- 作品集 -->
   <section id="view-works" class="view">
     <div class="sec-head">
       <h2>作品集</h2>
@@ -216,7 +208,6 @@
     <div class="works-grid" id="worksGrid">読み込み中...</div>
   </section>
 
-  <!-- 道具紹介 -->
   <section id="view-tools" class="view">
     <div class="sec-head">
       <h2>道具紹介</h2>
@@ -228,10 +219,9 @@
       <button class="pill" onclick="renderTools('★★☆', this)">使用頻度：★★☆</button>
       <button class="pill" onclick="renderTools('★☆☆', this)">使用頻度：★☆☆</button>
     </div>
-    <div class="tools-grid" id="toolsGrid"></div>
+    <div class="tools-grid" id="toolsGrid">読み込み中...</div>
   </section>
 
-  <!-- はじめに -->
   <section id="view-about" class="view">
     <div class="sec-head">
       <h2>はじめに・作り方メモ</h2>
@@ -252,7 +242,6 @@
   </section>
 </main>
 
-<!-- 作品詳細モーダル（複数枚写真対応） -->
 <div class="modal-bg" id="workModal" onclick="if(event.target===this) closeModal()">
   <div class="modal-box">
     <div id="mGallery" class="modal-gallery"></div>
@@ -274,60 +263,8 @@
   const SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vTwsGs3bfMkVZYxMQI_OGn2Gyy6x5S7zwhz2_l341jlITjBGv2RO7XarYoZUy2JP9GtM9PTtkteVqrS/pub?output=csv";
   const FALLBACK_IMG = "https://images.unsplash.com/photo-1627123424574-724758594e93?auto=format&fit=crop&w=800&q=80";
 
-  const defaultWorks = [
-    {
-      date: "2017年12月29日",
-      category: "小銭入れ",
-      title: "小銭入れ１４（カッソーロ ブラック）",
-      leather: "カッソーロ ブラック（ブライドルレザー）",
-      size: "10.5cm × 7cm",
-      images: ["https://images.unsplash.com/photo-1627123424574-724758594e93?auto=format&fit=crop&w=800&q=80"],
-      comment: "久々のブライドルレザー！ブルームを落とさないよう、吟面の扱いに特に気を遣って作成しました。電気玉稔で稔を引いてみましたが、シュッと引き締まって良い感じです。コバはちょっと磨くだけでカチッと決まり、とても仕立て易い素敵な革だと思います。エイジングが楽しみです！"
-    },
-    {
-      date: "2017年02月05日",
-      category: "小銭入れ",
-      title: "小銭入れ１４（ブッテーロ 黄色・茶色）",
-      leather: "ブッテーロ 黄色・茶色",
-      size: "10.5cm × 7cm",
-      images: ["https://images.unsplash.com/photo-1606760227091-3dd870d97f1d?auto=format&fit=crop&w=800&q=80"],
-      comment: "同じ手法で飽きずに更に２つ作りました！ブッテーロは良い革ですね！シュッと磨けばすぐにコバが仕上がる！茶色は自分用として使い、黄色は30万ヒット記念キャンペーンの景品にしました。"
-    },
-    {
-      date: "2016年08月07日",
-      category: "小銭入れ",
-      title: "小銭入れ１４（アリゾナ 黄色）",
-      leather: "アリゾナ 黄色",
-      size: "10.5cm × 7cm",
-      images: ["https://images.unsplash.com/photo-1590874103328-eac38a683ce7?auto=format&fit=crop&w=800&q=80"],
-      comment: "A4の革１枚から作っています。メインの大きなパーツを両面貼りにして全体的に丈夫感を出しながら、カードと三つ折りの札が数枚入る小銭入れです。A4サイズの切革を買うだけで作れるので、低コストで色々な革やカラーのバリエーションを試すことが出来るのです！"
-    }
-  ];
-
-  // 各道具の img: "" に、GitHubにアップした画像ファイル名（例: "bond.jpg"）またはGoogleドライブのURLを入れると写真が表示されます
-  const toolsData = [
-    { name: "接着剤", freq: "★★★", img: "", text: "革同士を接着するときに使います。Ｇクリヤーは両接着面に薄く延ばして５分ほど待ってから圧着しないといけなくて面倒なので、最近はほとんど白ボンドの方を使います。" },
-    { name: "ガラス板", freq: "★★★", img: "", text: "床面にトコノールを塗りたくった後にこれで磨きます。縫い目をごしごしして落ち着かせたりすることもあります（たぶん私だけ）。余談ですがこれってけっこう高いんですね…^^;" },
-    { name: "針", freq: "★★★", img: "", text: "これが無ければ何もできないですね^^; 普通の裁縫用の縫い針と違い、先が少し丸くなっていて太めなので、触ったぐらいで刺さることはないです。でもやっぱり勢いよく突くと痛いので気をつけましょう。" },
-    { name: "菱目打ち", freq: "★★★", img: "", text: "穴を等間隔に開けるのに非常に便利です。打った目の最後の１目に、菱目打ちの端の１山を引っ掛けて次の目を打つと全て等間隔に仕上がります。ハンマーで打つと騒音になるので、布を巻いて握りながら力を込めてぶっ刺してます。" },
-    { name: "糸", freq: "★★★", img: "", text: "これが無ければ何も(ry 今は麻糸の中細を使っていますが、シニューやビニモにも若干興味があります。麻糸は厄介な形で収納されて売っているため、最初に全部伸ばして何かに巻きつけて使うことをオススメします。" },
-    { name: "半田ごて", freq: "★★★", img: "", text: "コバを固めるのに最近よく使います。接着したコバに水を含ませて、程よく熱した半田ごてでジュウ～っと熱するとコバが固まって処理しやすくなります。あまり焼きすぎると焦げてしまったりひび割れてしまったりするので、適度に使わないとだめですね。アイロンの代用です。" },
-    { name: "ネジ捻", freq: "★★★", img: "", text: "縫うラインを革につけるのに使います。革を彫らず、失敗してもそこまで目立たないので（おい）、最近よく使ってます。カードいれの入り口にネジ捻を引いたりもします。" },
-    { name: "ゴム板", freq: "★★★", img: "", text: "カッターで革を切るとき、菱目打ちを打つとき、ポンチで穴を開けるときなど、あらゆる作業の下敷きになって机を保護してくれます。" },
-    { name: "トコノール", freq: "★★★", img: "", text: "主に床面の処理に使います。これを塗りこんでガラス板でごしごしすると床面がつるつるになります。コバの仕上げに使ってもよいでしょう。" },
-    { name: "紙やすり", freq: "★★★", img: "", text: "コバの処理に必須です。120番→400番のパターンが多いですね。（たまに間に240番を使います）" },
-    { name: "ヘリ磨き", freq: "★★★", img: "", text: "コバの処理に使います。凹んでるとこにコバを当てて磨く感じです。棒状になってる方はコバの厚さに合わせられる優れものです。" },
-    { name: "カッター", freq: "★★★", img: "", text: "革を切るのに使います。普通の、どこにでもあるカッターナイフでも十分切れます。" },
-    { name: "ボタンと打ち具", freq: "★★☆", img: "", text: "革に穴を開けてボタンで挟んで打ち具で打ちます。今持っているのはバネホックとジャンパードットとカシメです。" },
-    { name: "モンキー", freq: "★★☆", img: "", text: "ハンマーの代わりに使っています。^^; 木槌を買うのをケチった結果がこれです。" },
-    { name: "ニーツフットオイル", freq: "★★☆", img: "", text: "サドルレザー（ヌメ革）を使ったときは必ず使ってます。銀面に塗りつけると、革のひび割れ防止などに役立つそうです。日光浴させる前に塗るとＧＯＯＤだそうです。" },
-    { name: "穴あけポンチ", freq: "★★☆", img: "", text: "６サイズついているので便利です。ボタンを使うときは必須ですね。これも本当はハンマーで叩くのですが、騒音対策で手でぐりぐり回しながらゴリ押しで開けてます^^;" },
-    { name: "スーパースカイバー", freq: "★★☆", img: "", text: "革を漉く(薄く削る)のに使います。コツがつかめると結構すいすい漉けるので便利です。調子に乗りすぎると銀面まで削れてしまうので要注意です。" },
-    { name: "菱キリ", freq: "★☆☆", img: "", text: "刃の部分が菱形になっているキリです。最近は菱目打ちだけで貫通させられる構造のものしか作っていないため、あまり出番がありません。" },
-    { name: "ステッチングルーバー", freq: "★☆☆", img: "", text: "革に溝を掘って縫うラインをつけるのに使います。厚めの革を最近あまり使わなかったり、失敗したときに目立つなどの理由から、使う機会が減りました^^;" }
-  ];
-
-  let allWorks = [...defaultWorks];
+  let allWorks = [];
+  let toolsData = [];
 
   function showView(name) {
     document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
@@ -375,14 +312,30 @@
     return rows;
   }
 
-  async function loadSheetWorks() {
+  async function initSite() {
+    let legacyWorks = [];
+    try {
+      const legRes = await fetch("legacy_data.json");
+      if (legRes.ok) {
+        const legJson = await legRes.json();
+        legacyWorks = (legJson.works || []).map(w => ({
+          ...w,
+          images: (w.images && w.images.length) ? w.images : [FALLBACK_IMG]
+        }));
+        toolsData = legJson.tools || [];
+      }
+    } catch (e) {
+      console.log("legacy_data.json 読み込みスキップ", e);
+    }
+
+    let sheetWorks = [];
     try {
       const res = await fetch(SHEET_CSV_URL);
       const csvText = await res.text();
       const rows = parseCSV(csvText);
       if (rows.length > 1) {
         const headers = rows[0].map(h => h.toLowerCase());
-        const sheetItems = rows.slice(1).filter(r => r.some(v => v)).map(r => {
+        sheetWorks = rows.slice(1).filter(r => r.some(v => v)).map(r => {
           const obj = {};
           headers.forEach((h, idx) => obj[h] = r[idx] || "");
           return {
@@ -395,13 +348,15 @@
             comment: obj.comment || obj["解説コメント"] || ""
           };
         }).reverse();
-        allWorks = [...sheetItems, ...defaultWorks];
       }
     } catch (e) {
-      console.log("初期データで表示します", e);
+      console.log("スプレッドシート読み込みスキップ", e);
     }
+
+    allWorks = [...sheetWorks, ...legacyWorks];
     initWorkFilters();
     renderWorks('all');
+    renderTools('all');
   }
 
   function initWorkFilters() {
@@ -473,8 +428,7 @@
     }).join('');
   }
 
-  loadSheetWorks();
-  renderTools('all');
+  initSite();
 </script>
 </body>
 </html>
