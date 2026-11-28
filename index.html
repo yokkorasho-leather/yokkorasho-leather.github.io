@@ -111,10 +111,16 @@
     .work-card {
       background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
       overflow: hidden; cursor: pointer; transition: transform 0.2s;
-      display: flex; flex-direction: column;
+      display: flex; flex-direction: column; position: relative;
     }
     .work-card:hover { transform: translateY(-3px); }
-    .work-img { width: 100%; height: 200px; object-fit: cover; background: #EFECE6; }
+    .work-img-wrap { position: relative; width: 100%; height: 200px; background: #EFECE6; }
+    .work-img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .photo-badge {
+      position: absolute; bottom: 8px; right: 8px;
+      background: rgba(44,37,32,0.75); color: #fff;
+      font-size: 0.72rem; padding: 2px 8px; border-radius: 12px;
+    }
     .work-body { padding: 16px; flex: 1; display: flex; flex-direction: column; }
     .work-meta { font-size: 0.78rem; color: var(--accent); font-weight: 700; margin-bottom: 4px; }
     .work-title { font-size: 1.05rem; font-weight: 700; margin-bottom: 8px; }
@@ -130,18 +136,19 @@
 
     /* Modal */
     .modal-bg {
-      display: none; position: fixed; inset: 0; background: rgba(44,37,32,0.6);
-      z-index: 100; padding: 20px; overflow-y: auto; align-items: center; justify-content: center;
+      display: none; position: fixed; inset: 0; background: rgba(44,37,32,0.65);
+      z-index: 100; padding: 16px; overflow-y: auto; align-items: flex-start; justify-content: center;
     }
     .modal-bg.open { display: flex; }
     .modal-box {
-      background: var(--surface); max-width: 600px; width: 100%; border-radius: 14px;
-      overflow: hidden; box-shadow: 0 12px 32px rgba(0,0,0,0.2); margin: auto;
+      background: var(--surface); max-width: 640px; width: 100%; border-radius: 14px;
+      overflow: hidden; box-shadow: 0 12px 32px rgba(0,0,0,0.25); margin: 20px auto;
     }
-    .modal-img { width: 100%; max-height: 360px; object-fit: cover; background: #EFECE6; }
+    .modal-gallery { display: flex; flex-direction: column; gap: 6px; background: #EFECE6; }
+    .modal-img { width: 100%; max-height: 440px; object-fit: contain; background: #221D19; display: block; }
     .modal-body { padding: 24px; }
     .modal-specs { background: var(--bg); padding: 12px 16px; border-radius: 8px; font-size: 0.85rem; margin: 12px 0 16px; color: var(--muted); }
-    .close-modal { width: 100%; padding: 12px; background: var(--text); color: #fff; border: none; border-radius: 8px; font-size: 0.95rem; cursor: pointer; margin-top: 16px; }
+    .close-modal { width: 100%; padding: 12px; background: var(--text); color: #fff; border: none; border-radius: 8px; font-size: 0.95rem; cursor: pointer; margin-top: 20px; }
 
     .note-box { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 22px; margin-bottom: 16px; }
     .note-box h3 { font-size: 1.1rem; margin-bottom: 8px; color: var(--accent-dark); }
@@ -237,10 +244,10 @@
   </section>
 </main>
 
-<!-- 作品詳細モーダル -->
+<!-- 作品詳細モーダル（複数枚写真対応） -->
 <div class="modal-bg" id="workModal" onclick="if(event.target===this) closeModal()">
   <div class="modal-box">
-    <img id="mImg" class="modal-img" src="" alt="">
+    <div id="mGallery" class="modal-gallery"></div>
     <div class="modal-body">
       <div id="mCat" class="work-meta"></div>
       <h3 id="mTitle" style="font-size:1.3rem;"></h3>
@@ -256,10 +263,9 @@
 </footer>
 
 <script>
-  // あなたのGoogleスプレッドシート公開CSV URL
   const SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vTwsGs3bfMkVZYxMQI_OGn2Gyy6x5S7zwhz2_l341jlITjBGv2RO7XarYoZUy2JP9GtM9PTtkteVqrS/pub?output=csv";
+  const FALLBACK_IMG = "https://images.unsplash.com/photo-1627123424574-724758594e93?auto=format&fit=crop&w=800&q=80";
 
-  // 初期表示用の既存アーカイブ作品データ（スプレッドシートのデータと合流します）
   const defaultWorks = [
     {
       date: "2017年12月29日",
@@ -267,7 +273,7 @@
       title: "小銭入れ１４（カッソーロ ブラック）",
       leather: "カッソーロ ブラック（ブライドルレザー）",
       size: "10.5cm × 7cm",
-      image: "https://images.unsplash.com/photo-1627123424574-724758594e93?auto=format&fit=crop&w=800&q=80",
+      images: ["https://images.unsplash.com/photo-1627123424574-724758594e93?auto=format&fit=crop&w=800&q=80"],
       comment: "久々のブライドルレザー！ブルームを落とさないよう、吟面の扱いに特に気を遣って作成しました。電気玉稔で稔を引いてみましたが、シュッと引き締まって良い感じです。コバはちょっと磨くだけでカチッと決まり、とても仕立て易い素敵な革だと思います。エイジングが楽しみです！"
     },
     {
@@ -276,7 +282,7 @@
       title: "小銭入れ１４（ブッテーロ 黄色・茶色）",
       leather: "ブッテーロ 黄色・茶色",
       size: "10.5cm × 7cm",
-      image: "https://images.unsplash.com/photo-1606760227091-3dd870d97f1d?auto=format&fit=crop&w=800&q=80",
+      images: ["https://images.unsplash.com/photo-1606760227091-3dd870d97f1d?auto=format&fit=crop&w=800&q=80"],
       comment: "同じ手法で飽きずに更に２つ作りました！ブッテーロは良い革ですね！シュッと磨けばすぐにコバが仕上がる！茶色は自分用として使い、黄色は30万ヒット記念キャンペーンの景品にしました。"
     },
     {
@@ -285,7 +291,7 @@
       title: "小銭入れ１４（アリゾナ 黄色）",
       leather: "アリゾナ 黄色",
       size: "10.5cm × 7cm",
-      image: "https://images.unsplash.com/photo-1590874103328-eac38a683ce7?auto=format&fit=crop&w=800&q=80",
+      images: ["https://images.unsplash.com/photo-1590874103328-eac38a683ce7?auto=format&fit=crop&w=800&q=80"],
       comment: "A4の革１枚から作っています。メインの大きなパーツを両面貼りにして全体的に丈夫感を出しながら、カードと三つ折りの札が数枚入る小銭入れです。A4サイズの切革を買うだけで作れるので、低コストで色々な革やカラーのバリエーションを試すことが出来るのです！"
     }
   ];
@@ -323,17 +329,19 @@
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
-  // Google Driveの共有リンクを直接表示可能な画像URLに変換
-  function formatImageUrl(url) {
-    if (!url) return "https://images.unsplash.com/photo-1627123424574-724758594e93?auto=format&fit=crop&w=800&q=80";
-    const match = url.match(/\/d\/([a-zA-Z0-9_-]+)/) || url.match(/id=([a-zA-Z0-9_-]+)/);
-    if (match && url.includes("drive.google.com")) {
-      return `https://lh3.googleusercontent.com/d/${match[1]}=w800`;
-    }
-    return url;
+  // 複数URL（カンマ区切り）を配列に変換し、DriveのURLを表示用に変換
+  function parseImageUrls(raw) {
+    if (!raw) return [FALLBACK_IMG];
+    const urls = raw.split(',').map(u => u.trim()).filter(Boolean).map(url => {
+      const match = url.match(/\/d\/([a-zA-Z0-9_-]+)/) || url.match(/id=([a-zA-Z0-9_-]+)/);
+      if (match && url.includes("drive.google.com")) {
+        return `https://lh3.googleusercontent.com/d/${match[1]}=w1000`;
+      }
+      return url;
+    });
+    return urls.length ? urls : [FALLBACK_IMG];
   }
 
-  // 簡易CSVパーサー
   function parseCSV(text) {
     const rows = [];
     let row = [], cell = '', inQuotes = false;
@@ -366,14 +374,13 @@
         const sheetItems = rows.slice(1).filter(r => r.some(v => v)).map(r => {
           const obj = {};
           headers.forEach((h, idx) => obj[h] = r[idx] || "");
-          // Googleフォーム回答列にも対応
           return {
             date: obj.date || obj["製作日"] || "",
             category: obj.category || obj["カテゴリー"] || "その他",
             title: obj.title || obj["作品タイトル"] || "無題の作品",
             leather: obj.leather || obj["使用した革"] || "",
             size: obj.size || obj["サイズ"] || "",
-            image: formatImageUrl(obj.image || obj["作品写真"] || ""),
+            images: parseImageUrls(obj.image || obj["作品写真"] || ""),
             comment: obj.comment || obj["解説コメント"] || ""
           };
         }).reverse();
@@ -401,9 +408,12 @@
     }
     const list = cat === 'all' ? allWorks : allWorks.filter(w => w.category === cat);
     const grid = document.getElementById('worksGrid');
-    grid.innerHTML = list.map((w, i) => `
+    grid.innerHTML = list.map(w => `
       <div class="work-card" onclick="openModal(${allWorks.indexOf(w)})">
-        <img class="work-img" src="${w.image}" alt="${w.title}" onerror="this.src='https://images.unsplash.com/photo-1627123424574-724758594e93?auto=format&fit=crop&w=800&q=80'">
+        <div class="work-img-wrap">
+          <img class="work-img" src="${w.images[0]}" alt="${w.title}" onerror="this.src='${FALLBACK_IMG}'">
+          ${w.images.length > 1 ? `<span class="photo-badge">写真 ${w.images.length}枚</span>` : ''}
+        </div>
         <div class="work-body">
           <div class="work-meta">${w.category} ｜ ${w.date}</div>
           <div class="work-title">${w.title}</div>
@@ -415,7 +425,9 @@
 
   function openModal(idx) {
     const w = allWorks[idx];
-    document.getElementById('mImg').src = w.image;
+    document.getElementById('mGallery').innerHTML = w.images.map(src =>
+      `<img class="modal-img" src="${src}" alt="${w.title}" onerror="this.src='${FALLBACK_IMG}'">`
+    ).join('');
     document.getElementById('mCat').textContent = `${w.category} ｜ ${w.date}`;
     document.getElementById('mTitle').textContent = w.title;
     document.getElementById('mSpecs').innerHTML = `<strong>使用した革：</strong>${w.leather || '未記載'}<br><strong>サイズ：</strong>${w.size || '未記載'}`;
