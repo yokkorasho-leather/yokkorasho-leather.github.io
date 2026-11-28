@@ -243,7 +243,7 @@
   }
 
   function initWorkFilters() {
-    const cats = ['all', ...new Set(allWorks.map(w => w.category).filter(Boolean))];
+    const cats = ['all', ...new Set(allWorks.filter(w => !w.hidden).map(w => w.category).filter(Boolean))];
     document.getElementById('workFilters').innerHTML = cats.map((c, idx) =>
       `<button class="pill ${idx===0?'active':''}" onclick="renderWorks('${c}', this)">${c==='all'?'すべて':c}</button>`
     ).join('');
@@ -251,7 +251,8 @@
 
   function renderWorks(cat, btn) {
     if (btn) { document.querySelectorAll('#workFilters .pill').forEach(p => p.classList.remove('active')); btn.classList.add('active'); }
-    const list = cat === 'all' ? allWorks : allWorks.filter(w => w.category === cat);
+    const visibleWorks = allWorks.filter(w => !w.hidden);
+    const list = cat === 'all' ? visibleWorks : visibleWorks.filter(w => w.category === cat);
     document.getElementById('worksGrid').innerHTML = list.map(w => `
       <div class="work-card" onclick="openWorkModal(${allWorks.indexOf(w)})">
         <div class="work-img-wrap">
@@ -270,7 +271,7 @@
   function renderTutorials() {
     const grid = document.getElementById('tutorialsGrid');
     if (!tutorialsData.length) { grid.innerHTML = "<p>作り方記事はまだありません。</p>"; return; }
-    grid.innerHTML = tutorialsData.map((t, idx) => `
+    grid.innerHTML = tutorialsData.map((t, idx) => t.hidden ? '' : `
       <div class="work-card" onclick="openTutorialModal(${idx})">
         <div class="work-img-wrap">
           <img class="work-img" src="${(t.images && t.images.length) ? t.images[0] : FALLBACK_IMG}" alt="${t.title}" onerror="this.src='${FALLBACK_IMG}'">

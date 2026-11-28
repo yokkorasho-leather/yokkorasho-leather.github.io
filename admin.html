@@ -176,7 +176,8 @@
     listEl.innerHTML = items.map((item, idx) => {
       const thumb = currentTab === "tools" ? item.img : (item.images && item.images[0]);
       const title = currentTab === "tools" ? item.name : item.title;
-      const sub = currentTab === "works" ? `${item.category} ｜ ${item.date}` :
+      const hiddenTag = item.hidden ? `<span style="background:#EAE4DC; color:#6E6259; padding:1px 6px; border-radius:4px; font-size:0.7rem; margin-right:4px;">限定公開</span>` : "";
+      const sub = hiddenTag + (currentTab === "works" ? `${item.category} ｜ ${item.date}` :
                   currentTab === "tutorials" ? `ブロック数: ${(item.blocks || []).length}` : `使用頻度: ${item.freq}`;
       return `
         <div class="card">
@@ -254,6 +255,7 @@
             <input type="file" accept="image/*" multiple onchange="uploadWorkImages(event)">
             <div class="img-list" id="workImgList"></div>
           </div>
+          <div class="field"><label style="display:flex; align-items:center; gap:8px; cursor:pointer; color:var(--text);"><input type="checkbox" id="fHidden" style="width:auto;" ${item.hidden ? "checked" : ""}> 一覧（インデックス）には表示しない（リンクからのみアクセス可）</label></div>
           <div style="display:flex; gap:8px; justify-content:flex-end;">
             <button class="btn-sub" onclick="closeEditor()">閉じる</button>
             <button class="btn" onclick="applyWorkEdit()">入力内容を反映</button>
@@ -274,6 +276,7 @@
             <button class="btn-sub" onclick="addTutBlock('text')">＋ 文章ブロックを追加</button>
             <label class="btn-sub" style="display:inline-block;">＋ 写真ブロックを追加<input type="file" accept="image/*" style="display:none;" onchange="addTutImageBlock(event)"></label>
           </div>
+          <div class="field"><label style="display:flex; align-items:center; gap:8px; cursor:pointer; color:var(--text);"><input type="checkbox" id="tHidden" style="width:auto;" ${item.hidden ? "checked" : ""}> 一覧（インデックス）には表示しない（リンクからのみアクセス可）</label></div>
           <div style="display:flex; gap:8px; justify-content:flex-end;">
             <button class="btn-sub" onclick="closeEditor()">閉じる</button>
             <button class="btn" onclick="applyTutEdit()">入力内容を反映</button>
@@ -329,6 +332,7 @@
     it.leather = document.getElementById("fLeather").value;
     it.size = document.getElementById("fSize").value;
     it.comment = document.getElementById("fComment").value;
+    it.hidden = document.getElementById("fHidden").checked;
     hasUnsaved = true; renderList(); showToast("一時反映しました（右上の「サイトに公開」で本番反映）");
   }
 
@@ -367,6 +371,7 @@
   function applyTutEdit() {
     const it = siteData.tutorials[editingIdx];
     it.title = document.getElementById("tTitle").value;
+    it.hidden = document.getElementById("tHidden").checked;
     it.images = it.blocks.filter(b => b.type === "image").map(b => b.src);
     it.text = it.blocks.filter(b => b.type === "text").map(b => b.content).join("\n\n");
     hasUnsaved = true; renderList(); showToast("一時反映しました（右上の「サイトに公開」で本番反映）");
