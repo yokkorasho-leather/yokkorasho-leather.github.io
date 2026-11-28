@@ -113,7 +113,7 @@
       <button class="pill" onclick="renderTools('★★☆', this)">使用頻度：★★☆</button>
       <button class="pill" onclick="renderTools('★☆☆', this)">使用頻度：★☆☆</button>
     </div>
-    <div class="tools-grid" id="toolsGrid">読み込み中...</div>
+    <div class="tools-grid" style="${(t.blocks && t.blocks.length > 1) ? \'cursor:pointer;\' : \'\'}" onclick="${(t.blocks && t.blocks.length > 1) ? `openToolModal(${tIdx})` : \'\'}" id="toolsGrid">読み込み中...</div>
   </section>
   <section id="view-about" class="view">
     <div class="sec-head"><h2>はじめに・作り方メモ</h2><button class="back-btn" onclick="showView('home')">← トップへ戻る</button></div>
@@ -297,20 +297,7 @@
     document.getElementById('workModal').classList.add('open');
   }
 
-  function openToolModal(idx) {
-  const t = toolsData[idx];
-  if (!t) return;
-  const body = document.getElementById('modalBody');
-  const blocksHtml = (t.blocks || []).map(b =>
-    b.type === 'image'
-      ? `<img src="${b.src}" style="width:100%; border-radius:8px; margin:12px 0; display:block;">`
-      : `<p style="white-space:pre-wrap; margin:12px 0; line-height:1.8;">${linkifyText(b.content)}</p>`
-  ).join('');
-  body.innerHTML = `<h2 style="margin-bottom:8px;">${t.name}</h2><div style="color:var(--accent); font-weight:700; margin-bottom:14px;">使用頻度：${t.freq || ''}</div>${blocksHtml}`;
-  document.getElementById('detailModal').style.display = 'flex';
-}
-
-function openTutorialModal(idx) {
+  function openTutorialModal(idx) {
     const t = tutorialsData[idx];
     document.getElementById('mCat').textContent = "作り方・製作過程";
     document.getElementById('mTitle').textContent = t.title;
@@ -339,11 +326,26 @@ function openTutorialModal(idx) {
     const list = freq === 'all' ? toolsData : toolsData.filter(t => t.freq === freq);
     document.getElementById('toolsGrid').innerHTML = list.map(t => {
       const imgSrc = convertSingleUrl(t.img);
-      return `<div class="tool-card" style="${(t.blocks && t.blocks.length > 1) ? 'cursor:pointer;' : ''}" onclick="${(t.blocks && t.blocks.length > 1) ? `openToolModal(${idx})` : ''}">${imgSrc ? `<img class="tool-img" src="${imgSrc}" alt="${t.name}" onerror="this.style.display='none'">` : ''}<div class="tool-body"><div class="tool-top"><div class="tool-name">${t.name}</div><div class="tool-stars">使用頻度：${t.freq}</div></div><div class="tool-text">${t.text}</div></div></div>`;
+      return `<div class="tool-card">${imgSrc ? `<img class="tool-img" src="${imgSrc}" alt="${t.name}" onerror="this.style.display='none'">` : ''}<div class="tool-body"><div class="tool-top"><div class="tool-name">${t.name}</div><div class="tool-stars">使用頻度：${t.freq}</div></div><div class="tool-text">${t.text}</div></div></div>`;
     }).join('');
   }
 
   initSite();
+
+function openToolModal(idx) {
+  const t = toolsData[idx];
+  if (!t) return;
+  const body = document.getElementById('modalBody') || document.querySelector('#detailModal .modal-content, #modal .modal-content');
+  if (!body) return;
+  const blocksHtml = (t.blocks || []).map(b =>
+    b.type === 'image'
+      ? `<img src="${b.src}" style="width:100%; border-radius:8px; margin:12px 0; display:block;">`
+      : `<p style="white-space:pre-wrap; margin:12px 0; line-height:1.8;">${typeof linkifyText === 'function' ? linkifyText(b.content) : b.content}</p>`
+  ).join('');
+  body.innerHTML = `<h2 style="margin-bottom:8px;">${t.name}</h2><div style="color:var(--accent); font-weight:700; margin-bottom:14px;">使用頻度：${t.freq || ''}</div>${blocksHtml}`;
+  const modal = document.getElementById('detailModal') || document.getElementById('modal');
+  if (modal) modal.style.display = 'flex';
+}
 </script>
 </body>
 </html>
