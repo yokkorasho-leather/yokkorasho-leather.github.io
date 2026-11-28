@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>管理画面 | [自作レザークラフト] よっこらしょ</title>
+  <style>
+    :root { --bg: #FAF8F5; --surface: #FFFFFF; --text: #2C2520; --muted: #6E6259; --accent: #A66E38; --accent-dark: #855426; --border: #E6DFD5; --danger: #C0392B; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: sans-serif; background: var(--bg); color: var(--text); line-height: 1.6; padding-bottom: 80px; }
+    header { background: var(--surface); border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 50; padding: 12px 16px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+    .title { font-weight: 700; font-size: 1.05rem; }
+    .btn { background: var(--accent); color: #fff; border: none; padding: 8px 14px; border-radius: 8px; font-size: 0.88rem; font-weight: 700; cursor: pointer; }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-sub { background: var(--surface); color: var(--text); border: 1px solid var(--border); padding: 6px 12px; border-radius: 8px; font-size: 0.82rem; cursor: pointer; }
+    .btn-del { background: #FDEDEC; color: var(--danger); border: 1px solid #F5B7B1; padding: 6px 10px; border-radius: 6px; font-size: 0.8rem; cursor: pointer; }
+    main { max-width: 840px; margin: 0 auto; padding: 20px 16px; }
+    .auth-box { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 20px; margin-bottom: 20px; }
+    .tabs { display: flex; gap: 8px; margin-bottom: 18px; border-bottom: 1px solid var(--border); padding-bottom: 10px; }
+    .tab { background: var(--surface); border: 1px solid var(--border); padding: 8px 16px; border-radius: 20px; font-size: 0.9rem; cursor: pointer; font-weight: 700; color: var(--muted); }
+    .tab.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 14px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+    .card-info { display: flex; align-items: center; gap: 12px; flex: 1; min-width: 0; }
+    .thumb { width: 56px; height: 56px; object-fit: cover; border-radius: 6px; background: #EFECE6; flex-shrink: 0; }
+    .card-title { font-weight: 700; font-size: 0.95rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .card-sub { font-size: 0.78rem; color: var(--muted); }
+    .editor-panel { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 20px; margin-bottom: 20px; }
+    .field { margin-bottom: 14px; }
+    .field label { display: block; font-size: 0.82rem; font-weight: 700; margin-bottom: 4px; color: var(--muted); }
+    .field input, .field select, .field textarea { width: 100%; padding: 9px 12px; border: 1px solid var(--border); border-radius: 8px; font-size: 0.95rem; font-family: inherit; }
+    .field textarea { min-height: 110px; resize: vertical; }
+    .block-item { background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 12px; margin-bottom: 10px; }
+    .block-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; font-size: 0.8rem; font-weight: 700; }
+    .img-list { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 8px; }
+    .img-chip { position: relative; width: 84px; height: 84px; border-radius: 8px; overflow: hidden; border: 1px solid var(--border); }
+    .img-chip img { width: 100%; height: 100%; object-fit: cover; }
+    .img-chip button { position: absolute; top: 2px; right: 2px; background: rgba(0,0,0,0.7); color: #fff; border: none; border-radius: 50%; width: 20px; height: 20px; font-size: 12px; cursor: pointer; }
+    .toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: #2C2520; color: #fff; padding: 10px 20px; border-radius: 24px; font-size: 0.88rem; display: none; z-index: 200; }
+  </style>
+</head>
+<body>
+<header>
+  <div class="title">よっこらしょ 管理画面</div>
+  <div style="display:flex; gap:8px; align-items:center;">
+    <a href="index.html" target="_blank" class="btn-sub" style="text-decoration:none;">サイトを見る</a>
+    <button id="publishBtn" class="btn" onclick="publishToGitHub()">サイトに公開（保存）</button>
+  </div>
+</header>
+<main>
+  <div id="authBox" class="auth-box">
+    <div style="font-weight:700; margin-bottom:6px;">GitHub 連携設定（初回のみ）</div>
+    <p style="font-size:0.84rem; color:var(--muted); margin-bottom:10px;">この端末から直接サイトを更新するため、GitHubのアクセストークン（<code>repo</code>権限）を入力してください。ブラウザ内にのみ安全に保存されます。</p>
+    <div style="display:flex; gap:8px;">
+      <input type="password" id="tokenInput" placeholder="ghp_xxxxxxxxxxxx" style="flex:1; padding:8px 12px; border:1px solid var(--border); border-radius:8px;">
+      <button class="btn" onclick="saveToken()">保存</button>
+    </div>
+  </div>
+
+  <div id="editorWrap" style="display:none;">
+    <div class="tabs">
+      <button class="tab active" onclick="switchTab('works', this)">作品集</button>
+      <button class="tab" onclick="switchTab('tutorials', this)">作り方</button>
+      <button class="tab" onclick="switchTab('tools', this)">道具紹介</button>
+      <button class="btn-sub" style="margin-left:auto;" onclick="clearToken()">トークン変更</button>
+    </div>
+
+    <div id="editArea"></div>
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+      <h3 id="listTitle">作品一覧</h3>
+      <button class="btn" onclick="createNewItem()">＋ 新規追加</button>
+    </div>
+    <div id="listArea">読み込み中...</div>
+  </div>
+</main>
+<div id="toast" class="toast"></div>
+<script>
+  const OWNER = "yokkorasho-leather";
+  const REPO = "yokkorasho-leather.github.io";
+  const BRANCH = "main";
+
+  let siteData = { works: [], tutorials: [], tools: [] };
+  let fileSha = "";
+  let currentTab = "works";
+  let editingIdx = null;
+  let hasUnsaved = false;
+
+  function showToast(msg) {
+    const t = document.getElementById("toast");
+    t.textContent = msg; t.style.display = "block";
+    setTimeout(() => t.style.display = "none", 3200);
+  }
+
+  function getToken() { return localStorage.getItem("yk_gh_token") || ""; }
+  function saveToken() {
+    const val = document.getElementById("tokenInput").value.trim();
+    if (!val) return;
+    localStorage.setItem("yk_gh_token", val);
+    initAdmin();
+  }
+  function clearToken() {
+    localStorage.removeItem("yk_gh_token");
+    document.getElementById("authBox").style.display = "block";
+    document.getElementById("editorWrap").style.display = "none";
+  }
+
+  async function initAdmin() {
+    const token = getToken();
+    if (!token) return;
+    document.getElementById("authBox").style.display = "none";
+    document.getElementById("editorWrap").style.display = "block";
+    try {
+      const res = await fetch(`https://api.github.com/repos/${OWNER}/${REPO}/contents/legacy_data.json?ref=${BRANCH}&t=${Date.now()}`, {
+        headers: { Authorization: `token ${token}` }
+      });
+      if (!res.ok) throw new Error("認証エラーまたはデータ取得失敗");
+      const json = await res.json();
+      fileSha = json.sha;
+      const decoded = decodeURIComponent(escape(atob(json.content.replace(/\n/g, ""))));
+      siteData = JSON.parse(decoded);
+      renderList();
+    } catch (e) {
+      alert("データの読み込みに失敗しました。トークンを確認してください。");
+      clearToken();
+    }
+  }
+
+  function switchTab(tab, btn) {
+    currentTab = tab; editingIdx = null;
+    document.querySelectorAll(".tab").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    document.getElementById("editArea").innerHTML = "";
+    renderList();
+  }
+
+  function renderList() {
+    const listEl = document.getElementById("listArea");
+    const items = siteData[currentTab] || [];
+    document.getElementById("listTitle").textContent =
+      currentTab === "works" ? `作品一覧（${items.length}件）` :
+      currentTab === "tutorials" ? `作り方一覧（${items.length}件）` : `道具一覧（${items.length}件）`;
+
+    listEl.innerHTML = items.map((item, idx) => {
+      const thumb = currentTab === "tools" ? item.img : (item.images && item.images[0]);
+      const title = currentTab === "tools" ? item.name : item.title;
+      const sub = currentTab === "works" ? `${item.category} ｜ ${item.date}` :
+                  currentTab === "tutorials" ? `ブロック数: ${(item.blocks || []).length}` : `使用頻度: ${item.freq}`;
+      return `
+        <div class="card">
+          <div class="card-info" onclick="openEditor(${idx})" style="cursor:pointer;">
+            ${thumb ? `<img class="thumb" src="${thumb}">` : `<div class="thumb"></div>`}
+            <div style="min-width:0;">
+              <div class="card-title">${title || "（無題）"}</div>
+              <div class="card-sub">${sub}</div>
+            </div>
+          </div>
+          <div style="display:flex; gap:6px;">
+            <button class="btn-sub" onclick="openEditor(${idx})">編集</button>
+            <button class="btn-del" onclick="deleteItem(${idx})">削除</button>
+          </div>
+        </div>
+      `;
+    }).join("");
+  }
+
+  function createNewItem() {
+    if (currentTab === "works") {
+      const today = new Date().toISOString().slice(0, 10).replace(/-/g, "/");
+      siteData.works.unshift({ date: today, category: "小銭入れ", title: "新しい作品", leather: "", size: "", images: [], comment: "" });
+    } else if (currentTab === "tutorials") {
+      siteData.tutorials.unshift({ title: "新しい作り方記事", images: [], text: "", blocks: [{ type: "text", content: "1. 材料の準備" }] });
+    } else {
+      siteData.tools.unshift({ name: "新しい道具", freq: "★★★", img: "", text: "" });
+    }
+    hasUnsaved = true;
+    renderList();
+    openEditor(0);
+  }
+
+  function deleteItem(idx) {
+    if (!confirm("本当に削除しますか？")) return;
+    siteData[currentTab].splice(idx, 1);
+    if (editingIdx === idx) { editingIdx = null; document.getElementById("editArea").innerHTML = ""; }
+    hasUnsaved = true;
+    renderList();
+    showToast("削除しました（「サイトに公開」で確定）");
+  }
+
+  function openEditor(idx) {
+    editingIdx = idx;
+    const item = siteData[currentTab][idx];
+    const area = document.getElementById("editArea");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+
+    if (currentTab === "works") {
+      area.innerHTML = `
+        <div class="editor-panel">
+          <h3 style="margin-bottom:12px;">作品の編集</h3>
+          <div class="field"><label>タイトル</label><input id="fTitle" value="${esc(item.title)}"></div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+            <div class="field"><label>カテゴリー</label>
+              <select id="fCat">
+                ${["小銭入れ","財布","キーケース","カード・名刺入れ","ケース・カバー","その他"].map(c => `<option ${item.category===c?"selected":""}>${c}</option>`).join("")}
+              </select>
+            </div>
+            <div class="field"><label>製作日</label><input id="fDate" value="${esc(item.date)}" placeholder="2026年11月29日"></div>
+          </div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+            <div class="field"><label>使用した革</label><input id="fLeather" value="${esc(item.leather)}"></div>
+            <div class="field"><label>サイズ</label><input id="fSize" value="${esc(item.size)}"></div>
+          </div>
+          <div class="field"><label>解説コメント</label><textarea id="fComment">${esc(item.comment)}</textarea></div>
+          <div class="field">
+            <label>写真（複数枚OK）</label>
+            <input type="file" accept="image/*" multiple onchange="uploadWorkImages(event)">
+            <div class="img-list" id="workImgList"></div>
+          </div>
+          <div style="display:flex; gap:8px; justify-content:flex-end;">
+            <button class="btn-sub" onclick="closeEditor()">閉じる</button>
+            <button class="btn" onclick="applyWorkEdit()">入力内容を反映</button>
+          </div>
+        </div>`;
+      renderWorkImgs();
+    } else if (currentTab === "tutorials") {
+      if (!item.blocks || !item.blocks.length) {
+        item.blocks = (item.images || []).map(s => ({ type: "image", src: s }));
+        if (item.text) item.blocks.unshift({ type: "text", content: item.text });
+      }
+      area.innerHTML = `
+        <div class="editor-panel">
+          <h3 style="margin-bottom:12px;">作り方記事の編集（ブロック式）</h3>
+          <div class="field"><label>記事タイトル</label><input id="tTitle" value="${esc(item.title)}"></div>
+          <div id="blocksContainer"></div>
+          <div style="display:flex; gap:8px; margin:12px 0 18px;">
+            <button class="btn-sub" onclick="addTutBlock('text')">＋ 文章ブロックを追加</button>
+            <label class="btn-sub" style="display:inline-block;">＋ 写真ブロックを追加<input type="file" accept="image/*" style="display:none;" onchange="addTutImageBlock(event)"></label>
+          </div>
+          <div style="display:flex; gap:8px; justify-content:flex-end;">
+            <button class="btn-sub" onclick="closeEditor()">閉じる</button>
+            <button class="btn" onclick="applyTutEdit()">入力内容を反映</button>
+          </div>
+        </div>`;
+      renderTutBlocks();
+    } else {
+      area.innerHTML = `
+        <div class="editor-panel">
+          <h3 style="margin-bottom:12px;">道具の編集</h3>
+          <div class="field"><label>道具名</label><input id="toolName" value="${esc(item.name)}"></div>
+          <div class="field"><label>使用頻度</label>
+            <select id="toolFreq">
+              ${["★★★","★★☆","★☆☆"].map(f => `<option ${item.freq===f?"selected":""}>${f}</option>`).join("")}
+            </select>
+          </div>
+          <div class="field"><label>レビュー解説</label><textarea id="toolText">${esc(item.text)}</textarea></div>
+          <div class="field">
+            <label>道具の写真</label>
+            <input type="file" accept="image/*" onchange="uploadToolImage(event)">
+            ${item.img ? `<div style="margin-top:8px;"><img src="${item.img}" style="width:120px; border-radius:8px;"></div>` : ""}
+          </div>
+          <div style="display:flex; gap:8px; justify-content:flex-end;">
+            <button class="btn-sub" onclick="closeEditor()">閉じる</button>
+            <button class="btn" onclick="applyToolEdit()">入力内容を反映</button>
+          </div>
+        </div>`;
+    }
+  }
+
+  function esc(s) { return (s || "").replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
+  function closeEditor() { editingIdx = null; document.getElementById("editArea").innerHTML = ""; }
+
+  function renderWorkImgs() {
+    const imgs = siteData.works[editingIdx].images || [];
+    document.getElementById("workImgList").innerHTML = imgs.map((src, i) => `
+      <div class="img-chip"><img src="${src}"><button onclick="removeWorkImg(${i})">×</button></div>
+    `).join("");
+  }
+  function removeWorkImg(i) { siteData.works[editingIdx].images.splice(i, 1); renderWorkImgs(); }
+
+  async function uploadWorkImages(e) {
+    for (const file of e.target.files) {
+      const path = await uploadFileToGitHub(file);
+      if (path) { siteData.works[editingIdx].images.push(path); renderWorkImgs(); }
+    }
+  }
+  function applyWorkEdit() {
+    const it = siteData.works[editingIdx];
+    it.title = document.getElementById("fTitle").value;
+    it.category = document.getElementById("fCat").value;
+    it.date = document.getElementById("fDate").value;
+    it.leather = document.getElementById("fLeather").value;
+    it.size = document.getElementById("fSize").value;
+    it.comment = document.getElementById("fComment").value;
+    hasUnsaved = true; renderList(); showToast("一時反映しました（右上の「サイトに公開」で本番反映）");
+  }
+
+  function renderTutBlocks() {
+    const blocks = siteData.tutorials[editingIdx].blocks;
+    document.getElementById("blocksContainer").innerHTML = blocks.map((b, i) => `
+      <div class="block-item">
+        <div class="block-head">
+          <span>${b.type === "text" ? "文章ブロック" : "写真ブロック"} #${i+1}</span>
+          <div style="display:flex; gap:4px;">
+            <button class="btn-sub" onclick="moveTutBlock(${i}, -1)">↑</button>
+            <button class="btn-sub" onclick="moveTutBlock(${i}, 1)">↓</button>
+            <button class="btn-del" onclick="delTutBlock(${i})">削除</button>
+          </div>
+        </div>
+        ${b.type === "text"
+          ? `<textarea oninput="siteData.tutorials[editingIdx].blocks[${i}].content=this.value" style="width:100%; min-height:80px; padding:8px; border:1px solid var(--border); border-radius:6px;">${esc(b.content)}</textarea>`
+          : `<img src="${b.src}" style="max-height:180px; border-radius:6px; display:block;">`}
+      </div>
+    `).join("");
+  }
+  function addTutBlock(type) { siteData.tutorials[editingIdx].blocks.push({ type, content: "" }); renderTutBlocks(); }
+  async function addTutImageBlock(e) {
+    const file = e.target.files[0]; if (!file) return;
+    const path = await uploadFileToGitHub(file);
+    if (path) { siteData.tutorials[editingIdx].blocks.push({ type: "image", src: path }); renderTutBlocks(); }
+  }
+  function moveTutBlock(i, dir) {
+    const arr = siteData.tutorials[editingIdx].blocks;
+    if (i + dir < 0 || i + dir >= arr.length) return;
+    [arr[i], arr[i + dir]] = [arr[i + dir], arr[i]];
+    renderTutBlocks();
+  }
+  function delTutBlock(i) { siteData.tutorials[editingIdx].blocks.splice(i, 1); renderTutBlocks(); }
+  function applyTutEdit() {
+    const it = siteData.tutorials[editingIdx];
+    it.title = document.getElementById("tTitle").value;
+    it.images = it.blocks.filter(b => b.type === "image").map(b => b.src);
+    it.text = it.blocks.filter(b => b.type === "text").map(b => b.content).join("\n\n");
+    hasUnsaved = true; renderList(); showToast("一時反映しました（右上の「サイトに公開」で本番反映）");
+  }
+
+  async function uploadToolImage(e) {
+    const file = e.target.files[0]; if (!file) return;
+    const path = await uploadFileToGitHub(file);
+    if (path) { siteData.tools[editingIdx].img = path; openEditor(editingIdx); }
+  }
+  function applyToolEdit() {
+    const it = siteData.tools[editingIdx];
+    it.name = document.getElementById("toolName").value;
+    it.freq = document.getElementById("toolFreq").value;
+    it.text = document.getElementById("toolText").value;
+    hasUnsaved = true; renderList(); showToast("一時反映しました（右上の「サイトに公開」で本番反映）");
+  }
+
+  async function uploadFileToGitHub(file) {
+    showToast("画像をアップロード中...");
+    const base64 = await new Promise(r => {
+      const reader = new FileReader();
+      reader.onload = () => r(reader.result.split(",")[1]);
+      reader.readAsDataURL(file);
+    });
+    const ext = file.name.split(".").pop() || "jpg";
+    const path = `images/up_${Date.now()}.${ext}`;
+    const res = await fetch(`https://api.github.com/repos/${OWNER}/${REPO}/contents/${path}`, {
+      method: "PUT",
+      headers: { Authorization: `token ${getToken()}`, "Content-Type": "application/json" },
+      body: JSON.stringify({ message: `画像追加: ${path}`, content: base64, branch: BRANCH })
+    });
+    if (!res.ok) { alert("画像アップロードに失敗しました"); return null; }
+    showToast("画像アップロード完了");
+    return path;
+  }
+
+  async function publishToGitHub() {
+    const btn = document.getElementById("publishBtn");
+    btn.disabled = true; btn.textContent = "保存中...";
+    try {
+      const jsonStr = JSON.stringify(siteData, null, 2);
+      const base64 = btoa(unescape(encodeURIComponent(jsonStr)));
+      const res = await fetch(`https://api.github.com/repos/${OWNER}/${REPO}/contents/legacy_data.json`, {
+        method: "PUT",
+        headers: { Authorization: `token ${getToken()}`, "Content-Type": "application/json" },
+        body: JSON.stringify({ message: "管理画面からサイトデータを更新", content: base64, sha: fileSha, branch: BRANCH })
+      });
+      if (!res.ok) throw new Error("保存エラー");
+      const data = await res.json();
+      fileSha = data.content.sha;
+      hasUnsaved = false;
+      showToast("公開完了！1〜2分後にサイトへ反映されます");
+    } catch (e) {
+      alert("公開に失敗しました。再読み込みしてもう一度お試しください。");
+    } finally {
+      btn.disabled = false; btn.textContent = "サイトに公開（保存）";
+    }
+  }
+
+  initAdmin();
+</script>
+</body>
+</html>
