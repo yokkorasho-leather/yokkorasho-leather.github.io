@@ -298,12 +298,23 @@
 
   function openTutorialModal(idx) {
     const t = tutorialsData[idx];
-    const imgs = (t.images && t.images.length) ? t.images : [FALLBACK_IMG];
-    document.getElementById('mGallery').innerHTML = imgs.map(src => `<img class="modal-img" src="${src}" alt="${t.title}" onerror="this.src='${FALLBACK_IMG}'">`).join('');
     document.getElementById('mCat').textContent = "作り方・製作過程";
     document.getElementById('mTitle').textContent = t.title;
     document.getElementById('mSpecs').style.display = "none";
-    document.getElementById('mDesc').innerHTML = linkify(t.text);
+    if (t.blocks && t.blocks.length) {
+      document.getElementById('mGallery').innerHTML = '';
+      document.getElementById('mDesc').innerHTML = t.blocks.map(b => {
+        if (b.type === 'image') {
+          return `<img src="${b.src}" alt="${t.title}" style="width:100%; max-height:460px; object-fit:contain; background:#221D19; border-radius:8px; margin:14px 0; display:block;" onerror="this.style.display='none'">`;
+        } else {
+          return `<div style="margin:8px 0;">${linkify(b.content)}</div>`;
+        }
+      }).join('');
+    } else {
+      const imgs = (t.images && t.images.length) ? t.images : [FALLBACK_IMG];
+      document.getElementById('mGallery').innerHTML = imgs.map(src => `<img class="modal-img" src="${src}" alt="${t.title}" onerror="this.src='${FALLBACK_IMG}'">`).join('');
+      document.getElementById('mDesc').innerHTML = linkify(t.text);
+    }
     document.getElementById('workModal').classList.add('open');
   }
 
