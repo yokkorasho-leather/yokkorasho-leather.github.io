@@ -1454,6 +1454,73 @@ publishToGitHub = async function() {
   }
 })();
 
+
+// === 文章装飾ツールバー（太字・サイズ・文字色）自動付与 ===
+(function() {
+  function wrapSelection(textarea, openTag, closeTag) {
+    const start = textarea.selectionStart;
+    const end = textarea.selectionEnd;
+    const val = textarea.value;
+    const selected = val.substring(start, end);
+    const replacement = openTag + (selected || 'ここに文字') + closeTag;
+    textarea.value = val.substring(0, start) + replacement + val.substring(end);
+    textarea.focus();
+    const cursorStart = start + openTag.length;
+    const cursorEnd = cursorStart + (selected ? selected.length : 5);
+    textarea.setSelectionRange(cursorStart, cursorEnd);
+    textarea.dispatchEvent(new Event('input', { bubbles: true }));
+  }
+
+  function attachFormatToolbars() {
+    document.querySelectorAll('#editArea textarea, #listArea textarea').forEach(function(ta) {
+      // リンク集の説明欄など1〜2行の短い入力欄は除外し、本文・文章ブロックに付与
+      if (ta.id && ta.id.startsWith('lkDesc_')) return;
+      if (ta.id && ta.id.startsWith('tsCard_')) return;
+      if (ta.previousElementSibling && ta.previousElementSibling.classList.contains('rich-fmt-bar')) return;
+
+      const bar = document.createElement('div');
+      bar.className = 'rich-fmt-bar';
+      bar.style.cssText = 'display:flex; flex-wrap:wrap; align-items:center; gap:5px; margin-bottom:6px; padding:5px 7px; background:#F5EFE6; border:1px solid #DFD4C5; border-radius:6px;';
+
+      const buttons = [
+        { label: 'B', title: '太字', style: 'font-weight:900; color:#333;', open: '[b]', close: '[/b]' },
+        { label: '大', title: '文字サイズ：大', style: 'font-weight:bold; font-size:13px; color:#4A2E16;', open: '[size=lg]', close: '[/size]' },
+        { label: '小', title: '文字サイズ：小', style: 'font-size:10px; color:#666;', open: '[size=sm]', close: '[/size]' },
+        { label: '● 赤', title: '文字色：赤', style: 'color:#B83227; font-weight:bold;', open: '[color=red]', close: '[/color]' },
+        { label: '● 茶', title: '文字色：ブラウン', style: 'color:#7A4419; font-weight:bold;', open: '[color=brown]', close: '[/color]' },
+        { label: '● 緑', title: '文字色：グリーン', style: 'color:#2E6F40; font-weight:bold;', open: '[color=green]', close: '[/color]' },
+        { label: '● 青', title: '文字色：ブルー', style: 'color:#2B5B84; font-weight:bold;', open: '[color=blue]', close: '[/color]' }
+      ];
+
+      buttons.forEach(function(b) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.textContent = b.label;
+        btn.title = b.title;
+        btn.style.cssText = 'background:#FFF; border:1px solid #CBBBA8; border-radius:4px; padding:3px 8px; font-size:11px; cursor:pointer; line-height:1.2; ' + b.style;
+        btn.onclick = function(e) {
+          e.preventDefault();
+          wrapSelection(ta, b.open, b.close);
+        };
+        bar.appendChild(btn);
+      });
+
+      ta.parentNode.insertBefore(bar, ta);
+    });
+  }
+
+  const obs = new MutationObserver(attachFormatToolbars);
+  if (document.body) {
+    obs.observe(document.body, { childList: true, subtree: true });
+    attachFormatToolbars();
+  } else {
+    window.addEventListener('DOMContentLoaded', function() {
+      obs.observe(document.body, { childList: true, subtree: true });
+      attachFormatToolbars();
+    });
+  }
+})();
+
 </script>
 
 </body>

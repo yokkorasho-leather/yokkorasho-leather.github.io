@@ -1237,5 +1237,71 @@ function renderWorkContent(w) {
   obs.observe(document.body, { attributes: true, childList: true, subtree: true, attributeFilter: ['style', 'class'] });
 })();
 </script>
+
+<script>
+(function() {
+  var COLOR_MAP = {
+    red: '#B83227',
+    brown: '#7A4419',
+    green: '#2E6F40',
+    blue: '#2B5B84'
+  };
+  var SIZE_MAP = {
+    lg: '1.22em',
+    sm: '0.86em'
+  };
+
+  function hasFormatTag(str) {
+    return /\[(b|color=|size=)/.test(str);
+  }
+
+  function convertTagsToHtml(escapedHtml) {
+    var s = escapedHtml;
+    // ネストにも対応できるよう複数回ループ置換
+    for (var i = 0; i < 4; i++) {
+      s = s.replace(/\[b\]([\s\S]*?)\[\/b\]/g, '<strong style="font-weight:700;">$1</strong>');
+      s = s.replace(/\[color=(red|brown|green|blue)\]([\s\S]*?)\[\/color\]/g, function(_, c, inner) {
+        return '<span style="color:' + COLOR_MAP[c] + ';">' + inner + '</span>';
+      });
+      s = s.replace(/\[size=(lg|sm)\]([\s\S]*?)\[\/size\]/g, function(_, sz, inner) {
+        var extra = sz === 'lg' ? 'font-weight:600; line-height:1.5;' : '';
+        return '<span style="font-size:' + SIZE_MAP[sz] + ';' + extra + '">' + inner + '</span>';
+      });
+    }
+    return s;
+  }
+
+  function renderRichTextNodes() {
+    // テキストノード内に [b] / [color=...] / [size=...] が含まれていれば安全にHTML装飾へ変換
+    var targets = document.querySelectorAll('p, div, span, li');
+    targets.forEach(function(el) {
+      if (el.closest('script, style, textarea, input')) return;
+      // 直下にテキストノードがあり、かつ装飾タグを含む場合のみ処理
+      var hasTargetText = Array.from(el.childNodes).some(function(n) {
+        return n.nodeType === 3 && hasFormatTag(n.nodeValue);
+      });
+      if (!hasTargetText) return;
+
+      el.innerHTML = convertTagsToHtml(el.innerHTML);
+    });
+  }
+
+  var obs = new MutationObserver(function() {
+    renderRichTextNodes();
+  });
+
+  function initRichRender() {
+    renderRichTextNodes();
+    obs.observe(document.body, { childList: true, subtree: true });
+  }
+
+  if (document.body) {
+    initRichRender();
+  } else {
+    window.addEventListener('DOMContentLoaded', initRichRender);
+  }
+})();
+</script>
+
 </body>
 </html>
