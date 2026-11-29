@@ -653,7 +653,7 @@
       "date": "2016年08月07日",
       "category": "小銭入れ",
       "title": "小銭入れ１４",
-      "leather": "タンローナチュラル / カッソーロ　ブラック",
+      "leather": "カッソーロ　ブラック",
       "size": "10.5cm×7cm",
       "images": [
         "images/kozeni14-1.JPG",
@@ -680,8 +680,70 @@
         "images/kozeni14-16.JPG",
         "images/kozeni14-17.JPG"
       ],
-      "comment": "とあるイベントの景品用のパスケースです。\n\nパスケース１より少し厚い革を使用しました。\n\n癖がつくまでは閉じにくいですが、使っているうちに馴染むと思います。\n\n今回はコバが比較的色むらが無く、つるっと上手くいきました^^\n\nちなみに何のイベントかは、ブログ（http://derien.blog.shinobi.jp/Entry/63/）をご参照下さい。\n\n━━━━━━━━━━\n\n【カッソーロ　ブラック】\n久々のブライドルレザー！\n\nブルームを落とさないよう、吟面の扱いに特に気を遣って作成しました。\n\n電気玉稔で稔を引いてみましたが、シュッと引き締まって良い感じです。\n\nコバはちょっと磨くだけでカチッと決まり、とても仕立て易い素敵な革だと思います。\n\nエイジングが楽しみです！",
-      "img": "images/kozeni14-1.JPG"
+      "comment": "久々のブライドルレザー！\n\nブルームを落とさないよう、吟面の扱いに特に気を遣って作成しました。\n\n電気玉稔で稔を引いてみましたが、シュッと引き締まって良い感じです。\n\nコバはちょっと磨くだけでカチッと決まり、とても仕立て易い素敵な革だと思います。\n\nエイジングが楽しみです！",
+      "img": "images/kozeni14-1.JPG",
+      "blocks": [
+        {
+          "type": "text",
+          "content": "【カッソーロ　ブラック】（…2017年12月29日）\n久々のブライドルレザー！\n\nブルームを落とさないよう、吟面の扱いに特に気を遣って作成しました。\n\n電気玉稔で稔を引いてみましたが、シュッと引き締まって良い感じです。\n\nコバはちょっと磨くだけでカチッと決まり、とても仕立て易い素敵な革だと思います。\n\nエイジングが楽しみです！"
+        },
+        {
+          "type": "image",
+          "src": "images/kozeni14-1.JPG"
+        },
+        {
+          "type": "image",
+          "src": "images/kozeni14-2.JPG"
+        },
+        {
+          "type": "image",
+          "src": "images/kozeni14-3.JPG"
+        },
+        {
+          "type": "image",
+          "src": "images/kozeni14-4.JPG"
+        },
+        {
+          "type": "image",
+          "src": "images/kozeni14-5.JPG"
+        },
+        {
+          "type": "image",
+          "src": "images/kozeni14-18.JPG"
+        },
+        {
+          "type": "image",
+          "src": "images/kozeni14-19.JPG"
+        },
+        {
+          "type": "image",
+          "src": "images/kozeni14-20.JPG"
+        },
+        {
+          "type": "image",
+          "src": "images/kozeni14-21.JPG"
+        },
+        {
+          "type": "image",
+          "src": "images/kozeni14-22.JPG"
+        },
+        {
+          "type": "image",
+          "src": "images/kozeni14-23.JPG"
+        },
+        {
+          "type": "image",
+          "src": "images/kozeni14-6.JPG"
+        },
+        {
+          "type": "image",
+          "src": "images/kozeni14-7.JPG"
+        },
+        {
+          "type": "image",
+          "src": "images/kozeni14-8.JPG"
+        }
+      ]
     },
     {
       "date": "2009年02月04日",
