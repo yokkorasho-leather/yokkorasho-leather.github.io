@@ -360,7 +360,7 @@ function renderWorkContent(w) {
   async function initSite() {
     let legacyWorks = [];
     try {
-      const legRes = await fetch("legacy_data.json?v=1795923485666642512" + Date.now());
+      const legRes = await fetch("legacy_data.json?v=1795942119932100757" + Date.now());
       if (legRes.ok) {
         const legJson = await legRes.json();
         legacyWorks = (legJson.works || []).map(w => ({ ...w, images: (w.images && w.images.length) ? w.images : [FALLBACK_IMG] }));
@@ -719,6 +719,57 @@ function renderWorkContent(w) {
       localStorage.setItem('yk_local_visits', String(local));
       el.textContent = String(local + BASE_OFFSET).padStart(7, '0');
     });
+})();
+</script>
+<script>
+(function() {
+  function escH(s) {
+    return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+  function fmtTxt(s) {
+    var h = escH(s).replace(/(https?:\/\/[^\s<）\)]+)/g, '<a href="$1" target="_blank" rel="noopener noreferrer" style="color:#6E431E; text-decoration:underline;">$1</a>');
+    return h.replace(/\n/g, '<br>');
+  }
+  function renderDynamicSections(d) {
+    if (!d) return;
+    if (d.about) {
+      var ab = document.getElementById('view-about');
+      if (ab) {
+        var imgHtml = d.about.profile_img
+          ? '<img src="' + escH(d.about.profile_img) + '" alt="プロフィール写真" style="width:130px; height:auto; border-radius:8px; border:1px solid rgba(139,90,43,0.4); flex-shrink:0;">'
+          : '';
+        var qaHtml = (d.about.qa || []).map(function(item, idx) {
+          return '<p style="margin-top:' + (idx === 0 ? '0' : '14px') + ';"><strong>' + escH(item.q) + '</strong><br>' + fmtTxt(item.a) + '</p>';
+        }).join('');
+        ab.innerHTML =
+          '<div class="sec-head"><h2>はじめに</h2><button class="back-btn" onclick="showView(\'home\')">← トップへ戻る</button></div>' +
+          '<div class="note-box"><h3>ご挨拶</h3><p>' + fmtTxt(d.about.greeting) + '</p></div>' +
+          '<div class="note-box"><h3>プロフィール</h3><div style="display:flex; gap:18px; align-items:center; flex-wrap:wrap; margin-top:8px;">' +
+          imgHtml + '<p style="margin:0; line-height:1.9;">' + fmtTxt(d.about.profile) + '</p></div></div>' +
+          '<div class="note-box"><h3>Ｑ＆Ａ</h3>' + qaHtml + '</div>';
+      }
+    }
+    if (Array.isArray(d.links)) {
+      var lk = document.getElementById('view-links');
+      if (lk) {
+        var cards = d.links.map(function(it) {
+          return '<div class="note-box">' +
+            '<h3 style="margin-bottom:4px; font-size:16px;"><a href="' + escH(it.url) + '" target="_blank" rel="noopener noreferrer" style="color:#6E431E; text-decoration:underline; font-weight:bold;">' + escH(it.title) + ' ↗</a></h3>' +
+            '<p style="font-size:12px; color:#8A7968; margin:0 0 8px; word-break:break-all;">' + escH(it.url) + '</p>' +
+            '<p style="margin:0; line-height:1.7;">' + fmtTxt(it.desc) + '</p>' +
+          '</div>';
+        }).join('');
+        lk.innerHTML =
+          '<div class="sec-head"><h2>リンク集</h2><button class="back-btn" onclick="showView(\'home\')">← トップへ戻る</button></div>' +
+          '<p style="font-size:13px; color:#7A6A58; margin-bottom:14px;">旧サイトのリンク集に掲載していたサイトのうち、現在もアクセス可能なサイトをまとめています。</p>' +
+          cards;
+      }
+    }
+  }
+  fetch('legacy_data.json?v=1795942119932100757' + Date.now())
+    .then(function(r) { return r.json(); })
+    .then(renderDynamicSections)
+    .catch(function(){});
 })();
 </script>
 </body>
