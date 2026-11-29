@@ -1024,112 +1024,6 @@
 })();
 
 
-// === トップページ文言設定タブ ===
-(function() {
-  window.addEventListener('DOMContentLoaded', function() {
-    const aboutTabBtn = Array.from(document.querySelectorAll('button')).find(b => b.textContent.trim() === 'はじめに');
-    if (aboutTabBtn && aboutTabBtn.parentElement && !document.getElementById('tabBtnTop')) {
-      const btn = document.createElement('button');
-      btn.id = 'tabBtnTop';
-      btn.className = aboutTabBtn.className.replace('active', '').trim();
-      btn.textContent = 'トップ設定';
-      btn.onclick = function() {
-        if (typeof switchTab === 'function') {
-          switchTab('top', btn);
-        } else {
-          currentTab = 'top';
-          document.querySelectorAll('button').forEach(b => b.classList.remove('active'));
-          btn.classList.add('active');
-          renderList();
-        }
-      };
-      aboutTabBtn.parentElement.appendChild(btn);
-    }
-  });
-
-  function ensureTopSettings() {
-    if (!siteData.top_settings) {
-      siteData.top_settings = {
-        subtitle: '[自作レザークラフト]',
-        title: 'よっこらしょ',
-        cards: { works: '', tutorials: '', tools: '', blog: '', links: '', about: '' },
-        x_btn_text: '公式X (@LCyokkorasho) をフォロー',
-        copyright: 'copyright (c) [自作レザークラフト] よっこらしょ All rights reserved.'
-      };
-    }
-    if (!siteData.top_settings.cards) siteData.top_settings.cards = {};
-  }
-
-  window.applyTopSettingsEdit = function() {
-    ensureTopSettings();
-    const ts = siteData.top_settings;
-    ts.subtitle = document.getElementById('tsSubtitle').value;
-    ts.title = document.getElementById('tsTitle').value;
-    ['works', 'tutorials', 'tools', 'blog', 'links', 'about'].forEach(k => {
-      const el = document.getElementById('tsCard_' + k);
-      if (el) ts.cards[k] = el.value;
-    });
-    ts.x_btn_text = document.getElementById('tsXBtn').value;
-    ts.copyright = document.getElementById('tsCopyright').value;
-    hasUnsaved = true;
-    showToast('トップページ設定を一時反映しました（右上の「サイトに公開」で本番反映）');
-  };
-
-  const _origRenderListTop = renderList;
-  renderList = function() {
-    if (currentTab !== 'top') {
-      return _origRenderListTop.apply(this, arguments);
-    }
-    ensureTopSettings();
-    const ts = siteData.top_settings;
-    const editArea = document.getElementById('editArea');
-    if (editArea) editArea.innerHTML = '';
-    const listArea = document.getElementById('listArea');
-    if (!listArea) return;
-
-    const cardLabels = [
-      ['works', '作品集カードの説明文'],
-      ['tutorials', '作り方カードの説明文'],
-      ['tools', '道具紹介カードの説明文'],
-      ['blog', 'ブログカードの説明文'],
-      ['links', 'リンク集カードの説明文'],
-      ['about', 'はじめにカードの説明文']
-    ];
-
-    listArea.innerHTML = `
-      <div style="background:#fff; border:1px solid #e2d8cc; border-radius:12px; padding:16px;">
-        <h3 style="margin:0 0 14px; font-size:16px; color:#4A2E16;">トップページの文言設定</h3>
-
-        <label style="display:block; font-size:12px; font-weight:bold; color:#6E431E; margin-bottom:4px;">サイト上のサブタイトル</label>
-        <input type="text" id="tsSubtitle" value="${esc(ts.subtitle || '')}" style="width:100%; margin-bottom:12px;">
-
-        <label style="display:block; font-size:12px; font-weight:bold; color:#6E431E; margin-bottom:4px;">サイトタイトル（メイン見出し）</label>
-        <input type="text" id="tsTitle" value="${esc(ts.title || '')}" style="width:100%; margin-bottom:16px;">
-
-        <div style="border-top:1px dashed #d8cfc4; padding-top:14px; margin-bottom:14px;">
-          <div style="font-size:13px; font-weight:bold; color:#4A2E16; margin-bottom:10px;">各メニューカードの説明文</div>
-          ${cardLabels.map(([k, label]) => `
-            <label style="display:block; font-size:12px; font-weight:bold; color:#6E431E; margin-bottom:4px;">${label}</label>
-            <textarea id="tsCard_${k}" rows="2" style="width:100%; margin-bottom:10px;">${esc((ts.cards && ts.cards[k]) || '')}</textarea>
-          `).join('')}
-        </div>
-
-        <div style="border-top:1px dashed #d8cfc4; padding-top:14px;">
-          <label style="display:block; font-size:12px; font-weight:bold; color:#6E431E; margin-bottom:4px;">フッターのXフォローボタン文言</label>
-          <input type="text" id="tsXBtn" value="${esc(ts.x_btn_text || '')}" style="width:100%; margin-bottom:12px;">
-
-          <label style="display:block; font-size:12px; font-weight:bold; color:#6E431E; margin-bottom:4px;">コピーライト表記</label>
-          <input type="text" id="tsCopyright" value="${esc(ts.copyright || '')}" style="width:100%; margin-bottom:16px;">
-        </div>
-
-        <div style="display:flex; justify-content:flex-end;">
-          <button class="btn-main" onclick="applyTopSettingsEdit()">入力内容を反映</button>
-        </div>
-      </div>
-    `;
-  };
-})();
-
 </script>
 
 
@@ -1423,6 +1317,118 @@ publishToGitHub = async function() {
   if (currentTab === 'works') renderList();
   return await _origPublishToGitHub.apply(this, arguments);
 };
+
+// === トップページ文言設定タブ ===
+(function() {
+  function addTopTabButton() {
+    const aboutTabBtn = Array.from(document.querySelectorAll('button')).find(b => b.textContent.trim() === 'はじめに');
+    if (aboutTabBtn && aboutTabBtn.parentElement && !document.getElementById('tabBtnTop')) {
+      const btn = document.createElement('button');
+      btn.id = 'tabBtnTop';
+      btn.className = aboutTabBtn.className.replace('active', '').trim();
+      btn.textContent = 'トップ設定';
+      btn.onclick = function() {
+        if (typeof switchTab === 'function') {
+          switchTab('top', btn);
+        } else {
+          currentTab = 'top';
+          aboutTabBtn.parentElement.querySelectorAll('button').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          renderList();
+        }
+      };
+      aboutTabBtn.parentElement.appendChild(btn);
+    }
+  }
+  if (document.readyState === 'loading') {
+    window.addEventListener('DOMContentLoaded', addTopTabButton);
+  } else {
+    addTopTabButton();
+  }
+
+  function ensureTopSettings() {
+    if (!siteData.top_settings) {
+      siteData.top_settings = {
+        subtitle: '[自作レザークラフト]',
+        title: 'よっこらしょ',
+        cards: { works: '', tutorials: '', tools: '', blog: '', links: '', about: '' },
+        x_btn_text: '公式X (@LCyokkorasho) をフォロー',
+        copyright: 'copyright (c) [自作レザークラフト] よっこらしょ All rights reserved.'
+      };
+    }
+    if (!siteData.top_settings.cards) siteData.top_settings.cards = {};
+  }
+
+  window.applyTopSettingsEdit = function() {
+    ensureTopSettings();
+    const ts = siteData.top_settings;
+    ts.subtitle = document.getElementById('tsSubtitle').value;
+    ts.title = document.getElementById('tsTitle').value;
+    ['works', 'tutorials', 'tools', 'blog', 'links', 'about'].forEach(k => {
+      const el = document.getElementById('tsCard_' + k);
+      if (el) ts.cards[k] = el.value;
+    });
+    ts.x_btn_text = document.getElementById('tsXBtn').value;
+    ts.copyright = document.getElementById('tsCopyright').value;
+    hasUnsaved = true;
+    showToast('トップページ設定を一時反映しました（右上の「サイトに公開」で本番反映）');
+  };
+
+  const _origRenderListTop = renderList;
+  renderList = function() {
+    if (currentTab !== 'top') {
+      return _origRenderListTop.apply(this, arguments);
+    }
+    ensureTopSettings();
+    const ts = siteData.top_settings;
+    const editArea = document.getElementById('editArea');
+    if (editArea) editArea.innerHTML = '';
+    const listArea = document.getElementById('listArea');
+    if (!listArea) return;
+
+    const cardLabels = [
+      ['works', '作品集カードの説明文'],
+      ['tutorials', '作り方カードの説明文'],
+      ['tools', '道具紹介カードの説明文'],
+      ['blog', 'ブログカードの説明文'],
+      ['links', 'リンク集カードの説明文'],
+      ['about', 'はじめにカードの説明文']
+    ];
+
+    listArea.innerHTML = `
+      <div style="background:#fff; border:1px solid #e2d8cc; border-radius:12px; padding:16px;">
+        <h3 style="margin:0 0 14px; font-size:16px; color:#4A2E16;">トップページの文言設定</h3>
+
+        <label style="display:block; font-size:12px; font-weight:bold; color:#6E431E; margin-bottom:4px;">サイト上のサブタイトル</label>
+        <input type="text" id="tsSubtitle" value="${esc(ts.subtitle || '')}" style="width:100%; margin-bottom:12px;">
+
+        <label style="display:block; font-size:12px; font-weight:bold; color:#6E431E; margin-bottom:4px;">サイトタイトル（メイン見出し）</label>
+        <input type="text" id="tsTitle" value="${esc(ts.title || '')}" style="width:100%; margin-bottom:16px;">
+
+        <div style="border-top:1px dashed #d8cfc4; padding-top:14px; margin-bottom:14px;">
+          <div style="font-size:13px; font-weight:bold; color:#4A2E16; margin-bottom:10px;">各メニューカードの説明文</div>
+          ${cardLabels.map(([k, label]) => `
+            <label style="display:block; font-size:12px; font-weight:bold; color:#6E431E; margin-bottom:4px;">${label}</label>
+            <textarea id="tsCard_${k}" rows="2" style="width:100%; margin-bottom:10px;">${esc((ts.cards && ts.cards[k]) || '')}</textarea>
+          `).join('')}
+        </div>
+
+        <div style="border-top:1px dashed #d8cfc4; padding-top:14px;">
+          <label style="display:block; font-size:12px; font-weight:bold; color:#6E431E; margin-bottom:4px;">フッターのXフォローボタン文言</label>
+          <input type="text" id="tsXBtn" value="${esc(ts.x_btn_text || '')}" style="width:100%; margin-bottom:12px;">
+
+          <label style="display:block; font-size:12px; font-weight:bold; color:#6E431E; margin-bottom:4px;">コピーライト表記</label>
+          <input type="text" id="tsCopyright" value="${esc(ts.copyright || '')}" style="width:100%; margin-bottom:16px;">
+        </div>
+
+        <div style="display:flex; justify-content:flex-end;">
+          <button class="btn-main" onclick="applyTopSettingsEdit()">入力内容を反映</button>
+        </div>
+      </div>
+    `;
+  };
+})();
+
 </script>
 
 </body>
