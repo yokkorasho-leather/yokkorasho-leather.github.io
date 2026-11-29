@@ -1078,7 +1078,8 @@ function renderWorkContent(w) {
   }
 
   function renderWhatsNew(data) {
-    var homeView = document.getElementById('view-home') || document.querySelector('.view.active');
+    var grid = document.querySelector('.dir-grid');
+    var homeView = grid ? grid.parentElement : null;
     if (!homeView || document.getElementById('whatsNewBox')) return;
 
     var items = [];
@@ -1141,7 +1142,7 @@ function renderWorkContent(w) {
       '</div>' +
       '<div>' + rowsHtml + '</div>';
 
-    var grid = homeView.querySelector('.dir-grid');
+    
     if (grid && grid.parentNode) {
       grid.parentNode.insertBefore(box, grid.nextSibling);
     } else {
