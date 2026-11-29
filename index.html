@@ -93,7 +93,7 @@
       <div class="dir-card" onclick="showView('works')"><div class="tag">Gallery</div><h2>作品集</h2><p>小銭入れ・長財布・キーケースなど、これまでに仕立てた革作品の記録です。</p></div>
       <div class="dir-card" onclick="showView('tutorials')"><div class="tag">How to Make</div><h2>作り方・製作過程</h2><p>財布やキーケースの製作工程・解体過程など、実際の仕立て手順の記録です。</p></div>
       <div class="dir-card" onclick="showView('tools')"><div class="tag">Tools & Review</div><h2>道具紹介</h2><p>使用頻度（★☆☆〜★★★）と本音メモ付き。半田ごてや騒音対策などの工夫も。</p></div>
-      <div class="dir-card" onclick="showView('about')"><div class="tag">About</div><h2>はじめに・メモ</h2><p>当サイトについてと、A4切革の活用やコバ磨きのちょっとしたコツ。</p></div>
+      <div class="dir-card" onclick="showView('about')"><div class="tag">About</div><h2>はじめに</h2><p>当サイトについてと、A4切革の活用やコバ磨きのちょっとしたコツ。</p></div>
     </div>
   </section>
   <section id="view-works" class="view">
@@ -116,10 +116,48 @@
     <div class="tools-grid" style="${(t.blocks && t.blocks.length > 1) ? \'cursor:pointer;\' : \'\'}" onclick="${(t.blocks && t.blocks.length > 1) ? `openToolModal(${tIdx})` : \'\'}" id="toolsGrid">読み込み中...</div>
   </section>
   <section id="view-about" class="view">
-    <div class="sec-head"><h2>はじめに・作り方メモ</h2><button class="back-btn" onclick="showView('home')">← トップへ戻る</button></div>
-    <div class="note-box"><h3>このサイトについて</h3><p>自作のレザークラフト（革細工）作品を紹介しているホームページです。A4サイズの切革から作れる低コストで実用的な小物づくりを中心に、のんびりマイペースに記録を残しています。</p></div>
-    <div class="note-box"><h3>A4切革1枚で作る小銭入れの工夫</h3><p>メインの大きなパーツを両面貼りにして全体的に丈夫感を出しつつ、カードと三つ折りの札が数枚入るサイズに設計しています。A4サイズの切革を買うだけで作れるため、色々な革やカラーのバリエーションを気軽に試せます。</p></div>
-    <div class="note-box"><h3>集合住宅での静音・コバ処理テクニック</h3><p>菱目打ちやポンチはハンマーで叩くと騒音になるため、布を巻いて握りながら力を込めて貫通させています。また、コバは水を含ませてから程よく熱した半田ごてでジュウ〜ッと熱して固めると、その後のやすりがけと磨きがぐっと楽になります。</p></div>
+    <div class="sec-head"><h2>はじめに</h2><button class="back-btn" onclick="showView('home')">← トップへ戻る</button></div>
+
+    <div class="note-box">
+      <h3>ご挨拶</h3>
+      <p>初めまして。[レザークラフト]よっこらしょの管理人hirokiです。<br>
+      レザークラフトはおもしろいですよ^^　簡単な作品なら少ない投資から始められますし、雨の日でもできるので暇つぶしにもいいかもしれません。さらに上達に限界がないので、無限の可能性を秘めてます。<br>
+      このサイトを見て、レザークラフトに少しでも多くの人が興味を持ってもらえたら幸いです。そして、既にレザークラフトを始めている人にとっても有益なホームページになるよう、のんびりと情報を充実させていきますので、どうぞよろしくお願いします。</p>
+    </div>
+
+    <div class="note-box">
+      <h3>プロフィール</h3>
+      <div style="display:flex; gap:18px; align-items:center; flex-wrap:wrap; margin-top:8px;">
+        <img src="images/intro.JPG" alt="プロフィール写真" style="width:130px; height:auto; border-radius:8px; border:1px solid rgba(139,90,43,0.4); flex-shrink:0;">
+        <p style="margin:0; line-height:1.9;">
+          名前...hiroki<br>
+          生年月日...1987年1月29日<br>
+          職業...会社員<br>
+          出身...関西<br>
+          こだわり...simple is good<br>
+          革細工歴...2008年1月～<br>
+          他の趣味...テニス・ゴルフ
+        </p>
+      </div>
+    </div>
+
+    <div class="note-box">
+      <h3>Ｑ＆Ａ</h3>
+      <p><strong>Ｑ１、よっこらしょって何？</strong><br>
+      Ａ１、なんとなく付けました。少し後悔しています^^;</p>
+
+      <p style="margin-top:14px;"><strong>Ｑ２、これ作ってor売ってほしいんですけど？</strong><br>
+      Ａ２、今のところ、身近な人以外に譲渡する予定はありません。ご了承ください。</p>
+
+      <p style="margin-top:14px;"><strong>Ｑ３、更新頻度遅くない？</strong><br>
+      Ａ３、いろいろと忙しいのであまり作ることができません。のんびりとやっていきたいので不定期で更新します。</p>
+
+      <p style="margin-top:14px;"><strong>Ｑ４、型紙のデータもらえませんか？</strong><br>
+      Ａ４、リンクのAki-Asahi.comさんがＣＡＤの使い方を<a href="http://www.aki-asahi.com/store/html/paper-pattern.html" target="_blank" rel="noopener noreferrer" style="color:#E8C391; text-decoration:underline;">詳しく説明</a>してくださっています。それを見れば僕の作品ぐらいの型紙は楽勝でできるので、基本公開しません。</p>
+
+      <p style="margin-top:14px;"><strong>Ｑ５、リンクしていいですか？</strong><br>
+      Ａ５、是非どうぞ！連絡もしていただけると飛び跳ねて喜びます。</p>
+    </div>
   </section>
 </main>
 <div class="modal-bg" id="workModal" onclick="if(event.target===this) closeModal()">
