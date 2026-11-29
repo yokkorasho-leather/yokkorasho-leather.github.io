@@ -1003,5 +1003,36 @@ function renderWorkContent(w) {
 })();
 </script>
 
+
+<style>
+  header nav button, .nav button, .nav-links button, div:has(> button[onclick*="showView('about')"]) > button {
+    padding-left: 8px !important;
+    padding-right: 8px !important;
+    font-size: 13px !important;
+  }
+</style>
+<script>
+(function() {
+  var _origShowView = window.showView;
+  if (typeof _origShowView === 'function') {
+    window.showView = function(v) {
+      _origShowView.apply(this, arguments);
+      var header = document.querySelector('header');
+      if (!header) return;
+      header.querySelectorAll('button, a').forEach(function(el) {
+        var oc = el.getAttribute('onclick') || '';
+        if (oc.indexOf('showView(') !== -1) {
+          if (oc.indexOf("'" + v + "'") !== -1 || oc.indexOf('"' + v + '"') !== -1) {
+            el.classList.add('active');
+          } else {
+            el.classList.remove('active');
+          }
+        }
+      });
+    };
+  }
+})();
+</script>
+
 </body>
 </html>
