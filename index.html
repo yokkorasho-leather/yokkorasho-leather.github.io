@@ -1252,14 +1252,19 @@ function renderWorkContent(w) {
   };
 
   function hasFormatTag(str) {
-    return /\[(b|color=|size=)/.test(str);
+    return str.indexOf('[b]') !== -1 ||
+           str.indexOf('[u]') !== -1 ||
+           str.indexOf('[s]') !== -1 ||
+           str.indexOf('[color=') !== -1 ||
+           str.indexOf('[size=') !== -1;
   }
 
-  function convertTagsToHtml(escapedHtml) {
-    var s = escapedHtml;
-    // ネストにも対応できるよう複数回ループ置換
+  function convertTagsToHtml(html) {
+    var s = html;
     for (var i = 0; i < 4; i++) {
       s = s.replace(/\[b\]([\s\S]*?)\[\/b\]/g, '<strong style="font-weight:700;">$1</strong>');
+      s = s.replace(/\[u\]([\s\S]*?)\[\/u\]/g, '<span style="text-decoration:underline; text-underline-offset:3px;">$1</span>');
+      s = s.replace(/\[s\]([\s\S]*?)\[\/s\]/g, '<del style="color:#8A7968; text-decoration:line-through;">$1</del>');
       s = s.replace(/\[color=(red|brown|green|blue)\]([\s\S]*?)\[\/color\]/g, function(_, c, inner) {
         return '<span style="color:' + COLOR_MAP[c] + ';">' + inner + '</span>';
       });
@@ -1272,24 +1277,17 @@ function renderWorkContent(w) {
   }
 
   function renderRichTextNodes() {
-    // テキストノード内に [b] / [color=...] / [size=...] が含まれていれば安全にHTML装飾へ変換
-    var targets = document.querySelectorAll('p, div, span, li');
-    targets.forEach(function(el) {
+    document.querySelectorAll('p, div, span, li').forEach(function(el) {
       if (el.closest('script, style, textarea, input')) return;
-      // 直下にテキストノードがあり、かつ装飾タグを含む場合のみ処理
       var hasTargetText = Array.from(el.childNodes).some(function(n) {
         return n.nodeType === 3 && hasFormatTag(n.nodeValue);
       });
       if (!hasTargetText) return;
-
       el.innerHTML = convertTagsToHtml(el.innerHTML);
     });
   }
 
-  var obs = new MutationObserver(function() {
-    renderRichTextNodes();
-  });
-
+  var obs = new MutationObserver(renderRichTextNodes);
   function initRichRender() {
     renderRichTextNodes();
     obs.observe(document.body, { childList: true, subtree: true });
