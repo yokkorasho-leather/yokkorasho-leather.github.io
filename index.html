@@ -232,7 +232,7 @@ function renderWorkContent(w) {
   async function initSite() {
     let legacyWorks = [];
     try {
-      const legRes = await fetch("legacy_data.json?v=1795922727813456419" + Date.now());
+      const legRes = await fetch("legacy_data.json?v=1795923113170128005" + Date.now());
       if (legRes.ok) {
         const legJson = await legRes.json();
         legacyWorks = (legJson.works || []).map(w => ({ ...w, images: (w.images && w.images.length) ? w.images : [FALLBACK_IMG] }));
@@ -326,9 +326,22 @@ function renderWorkContent(w) {
     document.getElementById('mSpecs').style.display = "block";
     document.getElementById('mSpecs').innerHTML = `<span>使用頻度：${t.freq || ''}</span>`;
     document.getElementById('mGallery').innerHTML = '';
-    document.getElementById('mDesc').innerHTML = (t.blocks || []).map(b => {
+    if (w && Array.isArray(w.blocks) && w.blocks.length > 0) {
+      var _mg = document.getElementById('mGallery');
+      if (_mg) _mg.innerHTML = '';
+      document.getElementById('mDesc').innerHTML = w.blocks.map(function(b) {
+        if (b.type === 'image') {
+          return '<img src="' + b.src + '" alt="' + (w.title || '') + '" style="width:100%; max-height:460px; object-fit:contain; background:#221D19; border-radius:8px; margin:12px 0; display:block;" onerror="this.style.display=\'none\'">';
+        } else {
+          var t = (typeof linkify === 'function') ? linkify(b.content || '') : (b.content || '').replace(/\n/g, '<br>');
+          return '<div style="margin:24px 0 10px; padding-top:16px; border-top:1px solid rgba(139,90,43,0.28); font-weight:normal;">' + t + '</div>';
+        }
+      }).join('');
+    } else {
+      document.getElementById('mDesc').innerHTML = (t.blocks || []).map(b => {
       if (b.type === 'image') {
-        return `<img src="${b.src}" alt="${t.name}" style="width:100%; max-height:460px; object-fit:contain; background:#221D19; border-radius:8px; margin:14px 0; display:block;" onerror="this.style.display='none'">`;
+        return `<img src="${b.src}" alt="${t.name}" style="width:100%;
+    } max-height:460px; object-fit:contain; background:#221D19; border-radius:8px; margin:14px 0; display:block;" onerror="this.style.display='none'">`;
       } else {
         return `<div style="margin:8px 0;">${linkify(b.content)}</div>`;
       }
