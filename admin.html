@@ -1093,5 +1093,62 @@
 })();
 </script>
 
+
+<script>
+(function() {
+  function parseDateKey(w) {
+    var d = String((w && w.date) || '').replace(/[０-９]/g, function(s) {
+      return String.fromCharCode(s.charCodeAt(0) - 0xFEE0);
+    });
+    var m = d.match(/(\d{4})\D+(\d{1,2})(?:\D+(\d{1,2}))?/);
+    var dateNum = 0;
+    if (m) {
+      dateNum = parseInt(m[1], 10) * 10000 + parseInt(m[2], 10) * 100 + (m[3] ? parseInt(m[3], 10) : 0);
+    } else {
+      var my = d.match(/(\d{4})/);
+      if (my) dateNum = parseInt(my[1], 10) * 10000;
+    }
+    var t = String((w && w.title) || '').replace(/[０-９]/g, function(s) {
+      return String.fromCharCode(s.charCodeAt(0) - 0xFEE0);
+    });
+    var mn = t.match(/(\d+)/);
+    var titleNum = mn ? parseInt(mn[1], 10) : 0;
+    return [dateNum, titleNum];
+  }
+
+  window.sortWorksDesc = function() {
+    if (!window.siteData || !Array.isArray(siteData.works)) return;
+    var currentEditingObj = (typeof editingIdx === 'number' && editingIdx !== null) ? siteData.works[editingIdx] : null;
+    siteData.works.sort(function(a, b) {
+      var ka = parseDateKey(a), kb = parseDateKey(b);
+      if (kb[0] !== ka[0]) return kb[0] - ka[0];
+      return kb[1] - ka[1];
+    });
+    if (currentEditingObj) {
+      var newIdx = siteData.works.indexOf(currentEditingObj);
+      if (newIdx !== -1) editingIdx = newIdx;
+    }
+  };
+
+  var _origApplyWork = window.applyWorkEdit;
+  if (typeof _origApplyWork === 'function') {
+    window.applyWorkEdit = function() {
+      _origApplyWork.apply(this, arguments);
+      window.sortWorksDesc();
+      if (typeof renderList === 'function') renderList();
+    };
+  }
+
+  var _origPublish = window.publishToGitHub;
+  if (typeof _origPublish === 'function') {
+    window.publishToGitHub = async function() {
+      window.sortWorksDesc();
+      if (typeof renderList === 'function' && currentTab === 'works') renderList();
+      return await _origPublish.apply(this, arguments);
+    };
+  }
+})();
+</script>
+
 </body>
 </html>
