@@ -134,7 +134,14 @@
     </div>
   </div>
 </div>
-<footer>copyright (c) [自作レザークラフト] よっこらしょ All rights reserved.</footer>
+<footer>copyright (c) [自作レザークラフト] よっこらしょ All rights reserved.
+  <div id="retro-counter-box" style="margin: 18px auto 6px; text-align: center; font-size: 12px; color: #A39585; letter-spacing: 0.08em;">
+    <span>あなたは </span>
+    <span id="access-counter" style="display: inline-block; background: #1C1613; color: #E8C391; font-family: 'Courier New', Consolas, monospace; font-weight: bold; font-size: 15px; letter-spacing: 3px; padding: 3px 10px 3px 12px; border: 1px solid #8B5A2B; border-radius: 4px; box-shadow: inset 0 1px 4px rgba(0,0,0,0.6);">0000001</span>
+    <span> 人目の訪問者です</span>
+  </div>
+
+</footer>
 <script>
 
 function renderWorkContent(w) {
@@ -573,6 +580,25 @@ function renderWorkContent(w) {
 
   initSite();
 
+</script>
+<script>
+(function() {
+  var el = document.getElementById('access-counter');
+  if (!el) return;
+  // 旧サイトの30万ヒット実績を引き継ぐ場合は BASE_OFFSET = 300000 に変更可能（今は 0 から純粋カウント）
+  var BASE_OFFSET = 0;
+  fetch('https://api.counterapi.dev/v1/yokkorasho-leather/visits/up')
+    .then(function(r) { return r.json(); })
+    .then(function(d) {
+      var count = (d && typeof d.count === 'number') ? (d.count + BASE_OFFSET) : 1;
+      el.textContent = String(count).padStart(7, '0');
+    })
+    .catch(function() {
+      var local = parseInt(localStorage.getItem('yk_local_visits') || '0', 10) + 1;
+      localStorage.setItem('yk_local_visits', String(local));
+      el.textContent = String(local + BASE_OFFSET).padStart(7, '0');
+    });
+})();
 </script>
 </body>
 </html>
