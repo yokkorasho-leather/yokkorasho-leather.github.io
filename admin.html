@@ -39,6 +39,33 @@
     .img-chip button { position: absolute; top: 2px; right: 2px; background: rgba(0,0,0,0.7); color: #fff; border: none; border-radius: 50%; width: 20px; height: 20px; font-size: 12px; cursor: pointer; }
     .toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: #2C2520; color: #fff; padding: 10px 20px; border-radius: 24px; font-size: 0.88rem; display: none; z-index: 200; }
   </style>
+
+<style>
+  /* タブバーを1行横スクロールにして文字の折り返し（縦割れ）を防止 */
+  .tabs, div:has(> .tab) {
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch;
+    gap: 6px !important;
+    padding-bottom: 4px;
+    scrollbar-width: none;
+  }
+  .tabs::-webkit-scrollbar, div:has(> .tab)::-webkit-scrollbar {
+    display: none;
+  }
+  .tab, div:has(> .tab) > button {
+    white-space: nowrap !important;
+    flex-shrink: 0 !important;
+    padding: 8px 14px !important;
+    font-size: 13px !important;
+  }
+  #listTitle {
+    white-space: nowrap !important;
+    font-size: 16px !important;
+  }
+</style>
+
 </head>
 <body>
 <header>
