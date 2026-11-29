@@ -574,6 +574,9 @@
         <input type="text" id="toolName" value="${esc(it.name || '')}" style="width:100%; margin-bottom:10px;">
         <label style="display:block; font-size:12px; margin-bottom:4px;">使用頻度（例：★★★）</label>
         <input type="text" id="toolFreq" value="${esc(it.freq || '★★')}" style="width:100%; margin-bottom:12px;">
+        <label style="display:flex; align-items:center; gap:6px; font-size:13px; margin-bottom:12px;">
+          <input type="checkbox" id="toolHidden" ${it.hidden ? 'checked' : ''}> 下書き（非公開）にする
+        </label>
         <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px;">
           <button class="btn-sub" onclick="addToolBlock('text')">＋ 文章ブロックを追加</button>
           <label class="btn-sub" style="cursor:pointer;">📷 画像ブロックを追加<input type="file" accept="image/*" style="display:none;" onchange="addToolImageBlock(event)"></label>
@@ -936,6 +939,90 @@
   }
 
   initAdmin();
+
+// === 作品集・作り方・道具紹介の「下書き（非公開）」対応 ===
+(function() {
+  // 道具紹介の反映時に hidden を保存
+  const _origApplyTool = applyToolBlockEdit;
+  applyToolBlockEdit = function() {
+    const chk = document.getElementById('toolHidden');
+    if (chk && siteData.tools[editingIdx]) {
+      siteData.tools[editingIdx].hidden = chk.checked;
+    }
+    _origApplyTool.apply(this, arguments);
+  };
+
+  // 作品集・作り方のエディタが開かれたときに「下書き（非公開）にする」チェックボックスを自動挿入
+  const _origOpenEditor = openEditor;
+  openEditor = function(idx) {
+    _origOpenEditor.apply(this, arguments);
+    if (currentTab === 'works' || currentTab === 'tutorials') {
+      const editArea = document.getElementById('editArea');
+      if (!editArea || document.getElementById('itemHiddenChk')) return;
+      const arr = currentTab === 'works' ? siteData.works : siteData.tutorials;
+      const it = arr[idx];
+      if (!it) return;
+      const wrap = document.createElement('label');
+      wrap.style.cssText = 'display:flex; align-items:center; gap:6px; font-size:13px; margin:10px 0 12px; font-weight:bold; color:#5C3A21;';
+      wrap.innerHTML = `<input type="checkbox" id="itemHiddenChk" ${it.hidden ? 'checked' : ''}> 下書き（非公開）にする`;
+      const targetBtn = editArea.querySelector('button[onclick*="apply"]');
+      if (targetBtn && targetBtn.parentElement) {
+        targetBtn.parentElement.parentElement.insertBefore(wrap, targetBtn.parentElement);
+      } else {
+        editArea.appendChild(wrap);
+      }
+    }
+  };
+
+  // 作品集・作り方の「入力内容を反映」時に hidden を保存
+  const _origApplyWork2 = applyWorkEdit;
+  applyWorkEdit = function() {
+    const chk = document.getElementById('itemHiddenChk');
+    if (chk && siteData.works[editingIdx]) {
+      siteData.works[editingIdx].hidden = chk.checked;
+    }
+    _origApplyWork2.apply(this, arguments);
+  };
+
+  if (typeof applyTutEdit === 'function') {
+    const _origApplyTut = applyTutEdit;
+    applyTutEdit = function() {
+      const chk = document.getElementById('itemHiddenChk');
+      if (chk && siteData.tutorials[editingIdx]) {
+        siteData.tutorials[editingIdx].hidden = chk.checked;
+      }
+      _origApplyTut.apply(this, arguments);
+    };
+  } else if (typeof applyTutorialEdit === 'function') {
+    const _origApplyTutorial = applyTutorialEdit;
+    applyTutorialEdit = function() {
+      const chk = document.getElementById('itemHiddenChk');
+      if (chk && siteData.tutorials[editingIdx]) {
+        siteData.tutorials[editingIdx].hidden = chk.checked;
+      }
+      _origApplyTutorial.apply(this, arguments);
+    };
+  }
+
+  // 一覧表示で hidden: true のアイテムに【非公開】バッジを表示
+  const _origRenderList = renderList;
+  renderList = function() {
+    _origRenderList.apply(this, arguments);
+    if (currentTab === 'works' || currentTab === 'tutorials' || currentTab === 'tools') {
+      const arr = siteData[currentTab] || [];
+      const cards = document.querySelectorAll('#listArea .item-card, #listArea > div');
+      cards.forEach((card, i) => {
+        if (arr[i] && arr[i].hidden && !card.textContent.includes('【非公開】')) {
+          const titleEl = card.querySelector('div[style*="font-weight:bold"], strong, b, h4');
+          if (titleEl) {
+            titleEl.innerHTML = '<span style="color:#B33; font-size:12px;">【非公開】</span>' + titleEl.innerHTML;
+          }
+        }
+      });
+    }
+  };
+})();
+
 </script>
 
 

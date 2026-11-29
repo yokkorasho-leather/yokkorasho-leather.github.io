@@ -1,6 +1,33 @@
 <!DOCTYPE html>
 <html lang="ja">
 <head>
+
+<script>
+(function() {
+  var _origFetch2 = window.fetch;
+  window.fetch = function(resource, init) {
+    var p = _origFetch2.apply(this, arguments);
+    if (typeof resource === 'string' && resource.indexOf('legacy_data.json') !== -1) {
+      return p.then(function(res) {
+        var origJson = res.json.bind(res);
+        res.json = function() {
+          return origJson().then(function(data) {
+            if (data) {
+              if (Array.isArray(data.works)) data.works = data.works.filter(function(x) { return !x.hidden; });
+              if (Array.isArray(data.tutorials)) data.tutorials = data.tutorials.filter(function(x) { return !x.hidden; });
+              if (Array.isArray(data.tools)) data.tools = data.tools.filter(function(x) { return !x.hidden; });
+            }
+            return data;
+          });
+        };
+        return res;
+      });
+    }
+    return p;
+  };
+})();
+</script>
+
 <script>
 (function() {
   function parseWorkDateKey(w) {
