@@ -938,216 +938,297 @@
   initAdmin();
 </script>
 
-<script>
-(function() {
-  // はじめに操作用関数
-  window.uploadAboutImg = async function(e) {
-    const file = e.target.files[0]; if (!file) return;
-    const path = await uploadFileToGitHub(file);
-    if (path) { siteData.about.profile_img = path; renderList(); }
-  };
-  window.addAboutQA = function() {
-    syncAboutInputs();
-    siteData.about.qa.push({ q: 'Ｑ、', a: 'Ａ、' });
-    renderList();
-  };
-  window.moveAboutQA = function(i, dir) {
-    syncAboutInputs();
-    const arr = siteData.about.qa;
-    if (i + dir < 0 || i + dir >= arr.length) return;
-    [arr[i], arr[i + dir]] = [arr[i + dir], arr[i]];
-    renderList();
-  };
-  window.delAboutQA = function(i) {
-    syncAboutInputs();
-    siteData.about.qa.splice(i, 1);
-    renderList();
-  };
-  function syncAboutInputs() {
-    if (!siteData.about) return;
-    const g = document.getElementById('abGreeting');
-    const p = document.getElementById('abProfile');
-    if (g) siteData.about.greeting = g.value;
-    if (p) siteData.about.profile = p.value;
-    (siteData.about.qa || []).forEach((item, i) => {
-      const qEl = document.getElementById('abQ_' + i);
-      const aEl = document.getElementById('abA_' + i);
-      if (qEl) item.q = qEl.value;
-      if (aEl) item.a = aEl.value;
-    });
-  }
-  window.applyAboutEdit = function() {
-    syncAboutInputs();
-    hasUnsaved = true;
-    showToast('「はじめに」を一時反映しました（右上の「サイトに公開」で本番反映）');
-  };
-
-  // リンク集操作用関数
-  function syncLinksInputs() {
-    (siteData.links || []).forEach((it, i) => {
-      const t = document.getElementById('lkTitle_' + i);
-      const u = document.getElementById('lkUrl_' + i);
-      const d = document.getElementById('lkDesc_' + i);
-      if (t) it.title = t.value;
-      if (u) it.url = u.value;
-      if (d) it.desc = d.value;
-    });
-  }
-  window.addLinkItem = function() {
-    syncLinksInputs();
-    siteData.links.unshift({ title: '', url: 'https://', desc: '' });
-    renderList();
-  };
-  window.moveLinkItem = function(i, dir) {
-    syncLinksInputs();
-    const arr = siteData.links;
-    if (i + dir < 0 || i + dir >= arr.length) return;
-    [arr[i], arr[i + dir]] = [arr[i + dir], arr[i]];
-    renderList();
-  };
-  window.delLinkItem = function(i) {
-    syncLinksInputs();
-    siteData.links.splice(i, 1);
-    renderList();
-  };
-  window.applyLinksEdit = function() {
-    syncLinksInputs();
-    hasUnsaved = true;
-    showToast('「リンク集」を一時反映しました（右上の「サイトに公開」で本番反映）');
-  };
-
-  // 道具紹介（tools）を実際のページと同じブロック式エディタに統一
-  
-
-  window.renderToolBlocks = function() {
-    const it = siteData.tools[editingIdx];
-    const area = document.getElementById('toolBlocksArea');
-    if (!it || !area) return;
-    area.innerHTML = it.blocks.map((b, i) => {
-      const ctrl = `
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
-          <span style="font-size:12px; font-weight:bold; color:#6E431E;">#${i + 1} ${b.type === 'image' ? '画像ブロック' : '文章ブロック'}</span>
-          <div style="display:flex; gap:4px;">
-            ${b.type === 'text' ? `<button class="btn-sub" onclick="openLinkPicker('toolBlk_${i}')">🔗 リンク挿入</button>` : ''}
-            <button class="btn-sub" onclick="moveToolBlock(${i}, -1)">↑</button>
-            <button class="btn-sub" onclick="moveToolBlock(${i}, 1)">↓</button>
-            <button class="btn-sub" style="color:#b33;" onclick="delToolBlock(${i})">削除</button>
-          </div>
-        </div>`;
-      if (b.type === 'image') {
-        return `<div style="border:1px solid #d8cfc4; border-radius:8px; padding:10px; margin-bottom:10px; background:#faf7f2;">
-          ${ctrl}
-          <img src="${esc(b.src)}" style="width:100%; max-height:260px; object-fit:contain; background:#221D19; border-radius:6px;">
-        </div>`;
-      } else {
-        return `<div style="border:1px solid #d8cfc4; border-radius:8px; padding:10px; margin-bottom:10px; background:#faf7f2;">
-          ${ctrl}
-          <textarea id="toolBlk_${i}" rows="4" style="width:100%;" oninput="siteData.tools[editingIdx].blocks[${i}].content = this.value">${esc(b.content || '')}</textarea>
-        </div>`;
-      }
-    }).join('');
-  };
-
-  window.addToolBlock = function(type) {
-    siteData.tools[editingIdx].blocks.push({ type, content: '' });
-    renderToolBlocks();
-  };
-  window.addToolImageBlock = async function(e) {
-    const file = e.target.files[0]; if (!file) return;
-    const path = await uploadFileToGitHub(file);
-    if (path) {
-      siteData.tools[editingIdx].blocks.push({ type: 'image', src: path });
-      renderToolBlocks();
-    }
-  };
-  window.moveToolBlock = function(i, dir) {
-    const arr = siteData.tools[editingIdx].blocks;
-    if (i + dir < 0 || i + dir >= arr.length) return;
-    [arr[i], arr[i + dir]] = [arr[i + dir], arr[i]];
-    renderToolBlocks();
-  };
-  window.delToolBlock = function(i) {
-    siteData.tools[editingIdx].blocks.splice(i, 1);
-    renderToolBlocks();
-  };
-  window.applyToolBlockEdit = function() {
-    const it = siteData.tools[editingIdx];
-    it.name = document.getElementById('toolName').value;
-    it.freq = document.getElementById('toolFreq').value;
-    it.blocks.forEach((b, i) => {
-      if (b.type === 'text') {
-        const el = document.getElementById('toolBlk_' + i);
-        if (el) b.content = el.value;
-      }
-    });
-    const imgs = it.blocks.filter(b => b.type === 'image').map(b => b.src);
-    it.images = imgs;
-    if (imgs.length > 0) it.img = imgs[0];
-    it.text = it.blocks.filter(b => b.type === 'text').map(b => b.content).join('
-
-');
-    hasUnsaved = true;
-    renderList();
-    showToast('一時反映しました（右上の「サイトに公開」で本番反映）');
-  };
-})();
-</script>
-
 
 <script>
-(function() {
-  function parseDateKey(w) {
-    var d = String((w && w.date) || '').replace(/[０-９]/g, function(s) {
-      return String.fromCharCode(s.charCodeAt(0) - 0xFEE0);
-    });
-    var m = d.match(/(\d{4})\D+(\d{1,2})(?:\D+(\d{1,2}))?/);
-    var dateNum = 0;
-    if (m) {
-      dateNum = parseInt(m[1], 10) * 10000 + parseInt(m[2], 10) * 100 + (m[3] ? parseInt(m[3], 10) : 0);
+// === 道具紹介（ブロック式エディタ）===
+function renderToolBlocks() {
+  const it = siteData.tools[editingIdx];
+  const area = document.getElementById('toolBlocksArea');
+  if (!it || !area) return;
+  if (!Array.isArray(it.blocks)) it.blocks = [];
+  area.innerHTML = it.blocks.map((b, i) => {
+    const ctrl = `
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+        <span style="font-size:12px; font-weight:bold; color:#6E431E;">#${i + 1} ${b.type === 'image' ? '画像ブロック' : '文章ブロック'}</span>
+        <div style="display:flex; gap:4px;">
+          ${b.type === 'text' && typeof openLinkPicker === 'function' ? `<button class="btn-sub" onclick="openLinkPicker('toolBlk_${i}')">🔗 リンク挿入</button>` : ''}
+          <button class="btn-sub" onclick="moveToolBlock(${i}, -1)">↑</button>
+          <button class="btn-sub" onclick="moveToolBlock(${i}, 1)">↓</button>
+          <button class="btn-sub" style="color:#b33;" onclick="delToolBlock(${i})">削除</button>
+        </div>
+      </div>`;
+    if (b.type === 'image') {
+      return `<div style="border:1px solid #d8cfc4; border-radius:8px; padding:10px; margin-bottom:10px; background:#faf7f2;">
+        ${ctrl}
+        <img src="${esc(b.src)}" style="width:100%; max-height:260px; object-fit:contain; background:#221D19; border-radius:6px;">
+      </div>`;
     } else {
-      var my = d.match(/(\d{4})/);
-      if (my) dateNum = parseInt(my[1], 10) * 10000;
+      return `<div style="border:1px solid #d8cfc4; border-radius:8px; padding:10px; margin-bottom:10px; background:#faf7f2;">
+        ${ctrl}
+        <textarea id="toolBlk_${i}" rows="4" style="width:100%;" oninput="siteData.tools[editingIdx].blocks[${i}].content = this.value">${esc(b.content || '')}</textarea>
+      </div>`;
     }
-    var t = String((w && w.title) || '').replace(/[０-９]/g, function(s) {
-      return String.fromCharCode(s.charCodeAt(0) - 0xFEE0);
-    });
-    var mn = t.match(/(\d+)/);
-    var titleNum = mn ? parseInt(mn[1], 10) : 0;
-    return [dateNum, titleNum];
-  }
+  }).join('');
+}
 
-  window.sortWorksDesc = function() {
-    if (!window.siteData || !Array.isArray(siteData.works)) return;
-    var currentEditingObj = (typeof editingIdx === 'number' && editingIdx !== null) ? siteData.works[editingIdx] : null;
-    siteData.works.sort(function(a, b) {
-      var ka = parseDateKey(a), kb = parseDateKey(b);
-      if (kb[0] !== ka[0]) return kb[0] - ka[0];
-      return kb[1] - ka[1];
-    });
-    if (currentEditingObj) {
-      var newIdx = siteData.works.indexOf(currentEditingObj);
-      if (newIdx !== -1) editingIdx = newIdx;
+function addToolBlock(type) {
+  siteData.tools[editingIdx].blocks.push({ type, content: '' });
+  renderToolBlocks();
+}
+
+async function addToolImageBlock(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const path = await uploadFileToGitHub(file);
+  if (path) {
+    siteData.tools[editingIdx].blocks.push({ type: 'image', src: path });
+    renderToolBlocks();
+  }
+}
+
+function moveToolBlock(i, dir) {
+  const arr = siteData.tools[editingIdx].blocks;
+  if (i + dir < 0 || i + dir >= arr.length) return;
+  [arr[i], arr[i + dir]] = [arr[i + dir], arr[i]];
+  renderToolBlocks();
+}
+
+function delToolBlock(i) {
+  siteData.tools[editingIdx].blocks.splice(i, 1);
+  renderToolBlocks();
+}
+
+function applyToolBlockEdit() {
+  const it = siteData.tools[editingIdx];
+  it.name = document.getElementById('toolName').value;
+  it.freq = document.getElementById('toolFreq').value;
+  it.blocks.forEach((b, i) => {
+    if (b.type === 'text') {
+      const el = document.getElementById('toolBlk_' + i);
+      if (el) b.content = el.value;
     }
-  };
+  });
+  const imgs = it.blocks.filter(b => b.type === 'image').map(b => b.src);
+  it.images = imgs;
+  if (imgs.length > 0) it.img = imgs[0];
+  it.text = it.blocks.filter(b => b.type === 'text').map(b => b.content).join('\n\n');
+  hasUnsaved = true;
+  renderList();
+  showToast('道具紹介を一時反映しました（右上の「サイトに公開」で本番反映）');
+}
 
-  var _origApplyWork = window.applyWorkEdit;
-  if (typeof _origApplyWork === 'function') {
-    window.applyWorkEdit = function() {
-      _origApplyWork.apply(this, arguments);
-      window.sortWorksDesc();
-      if (typeof renderList === 'function') renderList();
-    };
-  }
+// === ブログ（ブロック式エディタ）===
+function renderBlogBlocks() {
+  const it = siteData.blog[editingIdx];
+  const area = document.getElementById('blogBlocksArea');
+  if (!it || !area) return;
+  if (!Array.isArray(it.blocks)) it.blocks = [];
+  area.innerHTML = it.blocks.map((b, i) => {
+    const ctrl = `
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+        <span style="font-size:12px; font-weight:bold; color:#6E431E;">#${i + 1} ${b.type === 'image' ? '画像ブロック' : '文章ブロック'}</span>
+        <div style="display:flex; gap:4px;">
+          ${b.type === 'text' && typeof openLinkPicker === 'function' ? `<button class="btn-sub" onclick="openLinkPicker('blogBlk_${i}')">🔗 リンク挿入</button>` : ''}
+          <button class="btn-sub" onclick="moveBlogBlock(${i}, -1)">↑</button>
+          <button class="btn-sub" onclick="moveBlogBlock(${i}, 1)">↓</button>
+          <button class="btn-sub" style="color:#b33;" onclick="delBlogBlock(${i})">削除</button>
+        </div>
+      </div>`;
+    if (b.type === 'image') {
+      return `<div style="border:1px solid #d8cfc4; border-radius:8px; padding:10px; margin-bottom:10px; background:#faf7f2;">
+        ${ctrl}
+        <img src="${esc(b.src)}" style="width:100%; max-height:260px; object-fit:contain; background:#221D19; border-radius:6px;">
+      </div>`;
+    } else {
+      return `<div style="border:1px solid #d8cfc4; border-radius:8px; padding:10px; margin-bottom:10px; background:#faf7f2;">
+        ${ctrl}
+        <textarea id="blogBlk_${i}" rows="4" style="width:100%;" oninput="siteData.blog[editingIdx].blocks[${i}].content = this.value">${esc(b.content || '')}</textarea>
+      </div>`;
+    }
+  }).join('');
+}
 
-  var _origPublish = window.publishToGitHub;
-  if (typeof _origPublish === 'function') {
-    window.publishToGitHub = async function() {
-      window.sortWorksDesc();
-      if (typeof renderList === 'function' && currentTab === 'works') renderList();
-      return await _origPublish.apply(this, arguments);
-    };
+function addBlogBlock(type) {
+  siteData.blog[editingIdx].blocks.push({ type, content: '' });
+  renderBlogBlocks();
+}
+
+async function addBlogImageBlock(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const path = await uploadFileToGitHub(file);
+  if (path) {
+    siteData.blog[editingIdx].blocks.push({ type: 'image', src: path });
+    renderBlogBlocks();
   }
-})();
+}
+
+function moveBlogBlock(i, dir) {
+  const arr = siteData.blog[editingIdx].blocks;
+  if (i + dir < 0 || i + dir >= arr.length) return;
+  [arr[i], arr[i + dir]] = [arr[i + dir], arr[i]];
+  renderBlogBlocks();
+}
+
+function delBlogBlock(i) {
+  siteData.blog[editingIdx].blocks.splice(i, 1);
+  renderBlogBlocks();
+}
+
+function applyBlogEdit() {
+  const it = siteData.blog[editingIdx];
+  it.title = document.getElementById('blogTitle').value;
+  it.date = document.getElementById('blogDate').value;
+  it.tag = document.getElementById('blogTag').value;
+  it.hidden = document.getElementById('blogHidden').checked;
+  it.blocks.forEach((b, i) => {
+    if (b.type === 'text') {
+      const el = document.getElementById('blogBlk_' + i);
+      if (el) b.content = el.value;
+    }
+  });
+  hasUnsaved = true;
+  renderList();
+  showToast('ブログ記事を一時反映しました（右上の「サイトに公開」で本番反映）');
+}
+
+// === はじめに編集 ===
+function syncAboutInputs() {
+  if (!siteData.about) return;
+  const g = document.getElementById('abGreeting');
+  const p = document.getElementById('abProfile');
+  if (g) siteData.about.greeting = g.value;
+  if (p) siteData.about.profile = p.value;
+  (siteData.about.qa || []).forEach((item, i) => {
+    const qEl = document.getElementById('abQ_' + i);
+    const aEl = document.getElementById('abA_' + i);
+    if (qEl) item.q = qEl.value;
+    if (aEl) item.a = aEl.value;
+  });
+}
+
+async function uploadAboutImg(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const path = await uploadFileToGitHub(file);
+  if (path) {
+    siteData.about.profile_img = path;
+    renderList();
+  }
+}
+
+function addAboutQA() {
+  syncAboutInputs();
+  siteData.about.qa.push({ q: 'Ｑ、', a: 'Ａ、' });
+  renderList();
+}
+
+function moveAboutQA(i, dir) {
+  syncAboutInputs();
+  const arr = siteData.about.qa;
+  if (i + dir < 0 || i + dir >= arr.length) return;
+  [arr[i], arr[i + dir]] = [arr[i + dir], arr[i]];
+  renderList();
+}
+
+function delAboutQA(i) {
+  syncAboutInputs();
+  siteData.about.qa.splice(i, 1);
+  renderList();
+}
+
+function applyAboutEdit() {
+  syncAboutInputs();
+  hasUnsaved = true;
+  showToast('「はじめに」を一時反映しました（右上の「サイトに公開」で本番反映）');
+}
+
+// === リンク集編集 ===
+function syncLinksInputs() {
+  (siteData.links || []).forEach((it, i) => {
+    const t = document.getElementById('lkTitle_' + i);
+    const u = document.getElementById('lkUrl_' + i);
+    const d = document.getElementById('lkDesc_' + i);
+    if (t) it.title = t.value;
+    if (u) it.url = u.value;
+    if (d) it.desc = d.value;
+  });
+}
+
+function addLinkItem() {
+  syncLinksInputs();
+  siteData.links.unshift({ title: '', url: 'https://', desc: '' });
+  renderList();
+}
+
+function moveLinkItem(i, dir) {
+  syncLinksInputs();
+  const arr = siteData.links;
+  if (i + dir < 0 || i + dir >= arr.length) return;
+  [arr[i], arr[i + dir]] = [arr[i + dir], arr[i]];
+  renderList();
+}
+
+function delLinkItem(i) {
+  syncLinksInputs();
+  siteData.links.splice(i, 1);
+  renderList();
+}
+
+function applyLinksEdit() {
+  syncLinksInputs();
+  hasUnsaved = true;
+  showToast('「リンク集」を一時反映しました（右上の「サイトに公開」で本番反映）');
+}
+
+// === 作品集の製作年月日降順ソート ===
+function parseDateKey(w) {
+  var d = String((w && w.date) || '').replace(/[０-９]/g, function(s) {
+    return String.fromCharCode(s.charCodeAt(0) - 0xFEE0);
+  });
+  var m = d.match(/(\d{4})\D+(\d{1,2})(?:\D+(\d{1,2}))?/);
+  var dateNum = 0;
+  if (m) {
+    dateNum = parseInt(m[1], 10) * 10000 + parseInt(m[2], 10) * 100 + (m[3] ? parseInt(m[3], 10) : 0);
+  } else {
+    var my = d.match(/(\d{4})/);
+    if (my) dateNum = parseInt(my[1], 10) * 10000;
+  }
+  var t = String((w && w.title) || '').replace(/[０-９]/g, function(s) {
+    return String.fromCharCode(s.charCodeAt(0) - 0xFEE0);
+  });
+  var mn = t.match(/(\d+)/);
+  var titleNum = mn ? parseInt(mn[1], 10) : 0;
+  return [dateNum, titleNum];
+}
+
+function sortWorksDesc() {
+  if (!window.siteData || !Array.isArray(siteData.works)) return;
+  var currentEditingObj = (typeof editingIdx === 'number' && editingIdx !== null) ? siteData.works[editingIdx] : null;
+  siteData.works.sort(function(a, b) {
+    var ka = parseDateKey(a), kb = parseDateKey(b);
+    if (kb[0] !== ka[0]) return kb[0] - ka[0];
+    return kb[1] - ka[1];
+  });
+  if (currentEditingObj) {
+    var newIdx = siteData.works.indexOf(currentEditingObj);
+    if (newIdx !== -1) editingIdx = newIdx;
+  }
+}
+
+const _origApplyWorkEdit = applyWorkEdit;
+applyWorkEdit = function() {
+  _origApplyWorkEdit.apply(this, arguments);
+  sortWorksDesc();
+  if (currentTab === 'works') renderList();
+};
+
+const _origPublishToGitHub = publishToGitHub;
+publishToGitHub = async function() {
+  sortWorksDesc();
+  if (currentTab === 'works') renderList();
+  return await _origPublishToGitHub.apply(this, arguments);
+};
 </script>
 
 </body>
