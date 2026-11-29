@@ -232,7 +232,7 @@ function renderWorkContent(w) {
   async function initSite() {
     let legacyWorks = [];
     try {
-      const legRes = await fetch("legacy_data.json?v=1795923246980200895" + Date.now());
+      const legRes = await fetch("legacy_data.json?v=1795923485666642512" + Date.now());
       if (legRes.ok) {
         const legJson = await legRes.json();
         legacyWorks = (legJson.works || []).map(w => ({ ...w, images: (w.images && w.images.length) ? w.images : [FALLBACK_IMG] }));
@@ -398,7 +398,20 @@ function renderWorkContent(w) {
     document.getElementById('mTitle').textContent = w.title;
     const specs = document.getElementById('mSpecs'); specs.style.display = "block";
     specs.innerHTML = `<strong>使用した革：</strong>${w.leather || '未記載'}<br><strong>サイズ：</strong>${w.size || '未記載'}`;
-    document.getElementById('mDesc').innerHTML = linkify(w.comment);
+    if (w && Array.isArray(w.blocks) && w.blocks.length > 0) {
+      var _mg = document.getElementById('mGallery');
+      if (_mg) _mg.innerHTML = '';
+      document.getElementById('mDesc').innerHTML = w.blocks.map(function(b) {
+        if (b.type === 'image') {
+          return '<img src="' + b.src + '" alt="' + (w.title || '') + '" style="width:100%; max-height:460px; object-fit:contain; background:#221D19; border-radius:8px; margin:12px 0; display:block;" onerror="this.style.display=\'none\'">';
+        } else {
+          var t = (typeof linkify === 'function') ? linkify(b.content || '') : (b.content || '').replace(/\n/g, '<br>');
+          return '<div style="margin:24px 0 10px; padding-top:16px; border-top:1px solid rgba(139,90,43,0.28);">' + t + '</div>';
+        }
+      }).join('');
+    } else {
+      document.getElementById('mDesc').innerHTML = linkify(w.comment);
+    }
     document.getElementById('workModal').classList.add('open');
   }
 
@@ -469,7 +482,20 @@ function renderWorkContent(w) {
     document.getElementById('mTitle').textContent = w.title;
     const specs = document.getElementById('mSpecs'); specs.style.display = "block";
     specs.innerHTML = `<strong>使用した革：</strong>${w.leather || '未記載'}<br><strong>サイズ：</strong>${w.size || '未記載'}`;
-    document.getElementById('mDesc').innerHTML = linkify(w.comment);
+    if (w && Array.isArray(w.blocks) && w.blocks.length > 0) {
+      var _mg = document.getElementById('mGallery');
+      if (_mg) _mg.innerHTML = '';
+      document.getElementById('mDesc').innerHTML = w.blocks.map(function(b) {
+        if (b.type === 'image') {
+          return '<img src="' + b.src + '" alt="' + (w.title || '') + '" style="width:100%; max-height:460px; object-fit:contain; background:#221D19; border-radius:8px; margin:12px 0; display:block;" onerror="this.style.display=\'none\'">';
+        } else {
+          var t = (typeof linkify === 'function') ? linkify(b.content || '') : (b.content || '').replace(/\n/g, '<br>');
+          return '<div style="margin:24px 0 10px; padding-top:16px; border-top:1px solid rgba(139,90,43,0.28);">' + t + '</div>';
+        }
+      }).join('');
+    } else {
+      document.getElementById('mDesc').innerHTML = linkify(w.comment);
+    }
     document.getElementById('workModal').classList.add('open');
   }
 
