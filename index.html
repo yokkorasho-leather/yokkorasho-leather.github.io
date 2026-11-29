@@ -232,7 +232,7 @@ function renderWorkContent(w) {
   async function initSite() {
     let legacyWorks = [];
     try {
-      const legRes = await fetch("legacy_data.json?v=1795920426191124868" + Date.now());
+      const legRes = await fetch("legacy_data.json?v=1795921276593470638" + Date.now());
       if (legRes.ok) {
         const legJson = await legRes.json();
         legacyWorks = (legJson.works || []).map(w => ({ ...w, images: (w.images && w.images.length) ? w.images : [FALLBACK_IMG] }));
@@ -314,11 +314,9 @@ function renderWorkContent(w) {
     document.getElementById('mTitle').textContent = w.title;
     const specs = document.getElementById('mSpecs'); specs.style.display = "block";
     specs.innerHTML = `<strong>使用した革：</strong>${w.leather || '未記載'}<br><strong>サイズ：</strong>${w.size || '未記載'}`;
-    renderWorkContent(w); max-height:460px; object-fit:contain; background:#221D19; border-radius:8px; margin:12px 0; display:block;" onerror="this.style.display='none'">`;
-        } else {
-          return `<div style="margin:20px 0 8px; padding-top:14px; border-top:1px solid rgba(139,90,43,0.25);">${linkify(b.content)}</div>`;
-        }
-      }).join('');
+    if (w && w.blocks && w.blocks.length) {
+      document.getElementById('mGallery').innerHTML = '';
+      renderWorkContent(w);).join('');
     } else {
       document.getElementById('mDesc').innerHTML = linkify(w.comment);
     }
