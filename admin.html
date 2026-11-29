@@ -90,6 +90,7 @@
       <button class="tab active" onclick="switchTab('works', this)">作品集</button>
       <button class="tab" onclick="switchTab('tutorials', this)">作り方</button>
       <button class="tab" onclick="switchTab('tools', this)">道具紹介</button>
+    <button class="tab" onclick="switchTab('blog', this)">ブログ</button>
     <button class="tab" onclick="switchTab('about', this)">はじめに</button>
     <button class="tab" onclick="switchTab('links', this)">リンク集</button>
       <button class="btn-sub" style="margin-left:auto;" onclick="clearToken()">トークン変更</button>
@@ -319,6 +320,34 @@
   }
 
   function renderList() {
+  if (currentTab === 'blog') {
+    if (!Array.isArray(siteData.blog)) siteData.blog = [];
+    const listTitle = document.getElementById('listTitle');
+    const listArea = document.getElementById('listArea');
+    if (listTitle) listTitle.textContent = `ブログ一覧（${siteData.blog.length}件）`;
+    if (listArea) {
+      listArea.innerHTML = siteData.blog.map((it, i) => {
+        const firstImg = (it.blocks || []).find(b => b.type === 'image');
+        return `
+          <div class="item-card" style="display:flex; justify-content:space-between; align-items:center; gap:10px; background:#fff; border:1px solid #d8cfc4; border-radius:8px; padding:10px; margin-bottom:8px;">
+            <div style="display:flex; align-items:center; gap:10px; min-width:0; flex:1;">
+              ${firstImg ? `<img src="${esc(firstImg.src)}" style="width:48px; height:48px; object-fit:cover; border-radius:6px; flex-shrink:0;">` : `<div style="width:48px; height:48px; background:#eee8df; border-radius:6px; display:flex; align-items:center; justify-content:center; font-size:18px; flex-shrink:0;">📝</div>`}
+              <div style="min-width:0;">
+                <div style="font-weight:bold; font-size:14px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${it.hidden ? '【非公開】' : ''}${esc(it.title || '無題の記事')}</div>
+                <div style="font-size:12px; color:#8A7968;">${esc(it.date || '')} ${it.tag ? '｜' + esc(it.tag) : ''}</div>
+              </div>
+            </div>
+            <div style="display:flex; gap:6px; flex-shrink:0;">
+              <button class="btn-sub" onclick="openEditor(${i})">編集</button>
+              <button class="btn-sub" style="color:#b33;" onclick="deleteItem(${i})">削除</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+    return;
+  }
+
   const _bar = document.getElementById('listTitle')?.parentElement; if (_bar) _bar.style.display = 'flex';
   if (currentTab === 'about') {
     const listTitle = document.getElementById('listTitle');
@@ -441,6 +470,16 @@
   }
 
   function createNewItem() {
+  if (currentTab === 'blog') {
+    if (!Array.isArray(siteData.blog)) siteData.blog = [];
+    const today = new Date();
+    const dStr = `${today.getFullYear()}年${String(today.getMonth()+1).padStart(2,'0')}月${String(today.getDate()).padStart(2,'0')}日`;
+    siteData.blog.unshift({ title: '新しいブログ記事', date: dStr, tag: '制作日記', hidden: false, blocks: [{ type: 'text', content: '' }] });
+    hasUnsaved = true;
+    renderList();
+    openEditor(0);
+    return;
+  }
     if (currentTab === "works") {
       const today = new Date().toISOString().slice(0, 10).replace(/-/g, "/");
       siteData.works.unshift({ date: today, category: "小銭入れ", title: "新しい作品", leather: "", size: "", images: [], comment: "" });
@@ -455,6 +494,14 @@
   }
 
   function deleteItem(idx) {
+  if (currentTab === 'blog') {
+    if (!confirm('この記事を削除しますか？')) return;
+    siteData.blog.splice(idx, 1);
+    if (editingIdx === idx) closeEditor();
+    hasUnsaved = true;
+    renderList();
+    return;
+  }
     if (!confirm("本当に削除しますか？")) return;
     siteData[currentTab].splice(idx, 1);
     if (editingIdx === idx) { editingIdx = null; document.getElementById("editArea").innerHTML = ""; }
@@ -464,6 +511,46 @@
   }
 
   function openEditor(idx) {
+  if (currentTab === 'blog') {
+    editingIdx = idx;
+    const it = siteData.blog[idx];
+    if (!Array.isArray(it.blocks)) it.blocks = [];
+    document.getElementById('editArea').innerHTML = `
+      <div class="editor-card" style="background:#fff; border:1px solid #d8cfc4; border-radius:10px; padding:16px; margin-bottom:20px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+          <h3 style="margin:0;">ブログ記事の編集（ブロック式）</h3>
+          <button class="btn-sub" onclick="closeEditor()">閉じる</button>
+        </div>
+        <label style="display:block; font-size:12px; margin-bottom:4px;">記事タイトル</label>
+        <input type="text" id="blogTitle" value="${esc(it.title || '')}" style="width:100%; margin-bottom:10px;">
+        <div style="display:flex; gap:8px; margin-bottom:10px;">
+          <div style="flex:1;">
+            <label style="display:block; font-size:12px; margin-bottom:4px;">投稿日</label>
+            <input type="text" id="blogDate" value="${esc(it.date || '')}" placeholder="2026年11月29日" style="width:100%;">
+          </div>
+          <div style="flex:1;">
+            <label style="display:block; font-size:12px; margin-bottom:4px;">タグ・カテゴリ</label>
+            <input type="text" id="blogTag" value="${esc(it.tag || '')}" placeholder="制作日記 / お知らせ" style="width:100%;">
+          </div>
+        </div>
+        <label style="display:flex; align-items:center; gap:6px; font-size:13px; margin-bottom:12px;">
+          <input type="checkbox" id="blogHidden" ${it.hidden ? 'checked' : ''}> 下書き（非公開）にする
+        </label>
+        <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px;">
+          <button class="btn-sub" onclick="addBlogBlock('text')">＋ 文章ブロックを追加</button>
+          <label class="btn-sub" style="cursor:pointer;">📷 画像ブロックを追加<input type="file" accept="image/*" style="display:none;" onchange="addBlogImageBlock(event)"></label>
+        </div>
+        <div id="blogBlocksArea"></div>
+        <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:14px;">
+          <button class="btn-sub" onclick="closeEditor()">閉じる</button>
+          <button class="btn" onclick="applyBlogEdit()">入力内容を反映</button>
+        </div>
+      </div>
+    `;
+    renderBlogBlocks();
+    return;
+  }
+
   if (currentTab === 'tools') {
     editingIdx = idx;
     const it = siteData.tools[idx];

@@ -93,7 +93,8 @@
       <div class="dir-card" onclick="showView('works')"><div class="tag">Gallery</div><h2>作品集</h2><p>小銭入れ・長財布・キーケースなど、これまでに仕立てた革作品の記録です。</p></div>
       <div class="dir-card" onclick="showView('tutorials')"><div class="tag">How to Make</div><h2>作り方・製作過程</h2><p>財布やキーケースの製作工程・解体過程など、実際の仕立て手順の記録です。</p></div>
       <div class="dir-card" onclick="showView('tools')"><div class="tag">Tools & Review</div><h2>道具紹介</h2><p>使用頻度（★☆☆〜★★★）と本音メモ付き。半田ごてや騒音対策などの工夫も。</p></div>
-          <div class="dir-card" onclick="showView('links')"><div class="tag">Links</div><h2>リンク集</h2><p>お世話になっている革材料店や参考サイトのリンク集です。</p></div>
+              <div class="dir-card" onclick="showView('blog')"><div class="tag">Blog</div><h2>ブログ</h2><p>制作の近況や日々のレザークラフト日記です。</p></div>
+    <div class="dir-card" onclick="showView('links')"><div class="tag">Links</div><h2>リンク集</h2><p>お世話になっている革材料店や参考サイトのリンク集です。</p></div>
     <div class="dir-card" onclick="showView('about')"><div class="tag">About</div><h2>はじめに</h2><p>当サイトについてと、A4切革の活用やコバ磨きのちょっとしたコツ。</p></div>
     </div>
   </section>
@@ -116,6 +117,12 @@
     </div>
     <div class="tools-grid" style="${(t.blocks && t.blocks.length > 1) ? \'cursor:pointer;\' : \'\'}" onclick="${(t.blocks && t.blocks.length > 1) ? `openToolModal(${tIdx})` : \'\'}" id="toolsGrid">読み込み中...</div>
   </section>
+  <section id="view-blog" class="view">
+    <div class="sec-head"><h2>ブログ</h2><button class="back-btn" onclick="showView('home')">← トップへ戻る</button></div>
+    <p style="font-size:13px; color:#7A6A58; margin-bottom:14px;">制作日記やレザークラフトの雑記を綴っています。日々のつぶやきは <a href="https://x.com/LCyokkorasho" target="_blank" rel="noopener noreferrer" style="color:#6E431E; font-weight:bold; text-decoration:underline;">X (@LCyokkorasho) ↗</a> でも発信中です。</p>
+    <div id="blogListContainer"></div>
+  </section>
+
   <section id="view-about" class="view">
     <div class="sec-head"><h2>はじめに</h2><button class="back-btn" onclick="showView('home')">← トップへ戻る</button></div>
 
@@ -255,7 +262,12 @@
     </div>
   </div>
 </div>
-<footer>copyright (c) [自作レザークラフト] よっこらしょ All rights reserved.
+<footer>
+    <div id="footer-x-link" style="margin-bottom:10px;">
+      <a href="https://x.com/LCyokkorasho" target="_blank" rel="noopener noreferrer" style="display:inline-flex; align-items:center; gap:6px; background:#2B211A; color:#F5E6D3; border:1px solid rgba(200,155,98,0.45); padding:7px 16px; border-radius:999px; font-size:13px; text-decoration:none; font-weight:bold;">
+        <span>𝕏</span><span>公式X（@LCyokkorasho）をフォロー</span>
+      </a>
+    </div>copyright (c) [自作レザークラフト] よっこらしょ All rights reserved.
   <div id="retro-counter-box" style="margin: 18px auto 6px; text-align: center; font-size: 12px; color: #A39585; letter-spacing: 0.08em;">
     <span>あなたは </span>
     <span id="access-counter" style="display: inline-block; background: #1C1613; color: #E8C391; font-family: 'Courier New', Consolas, monospace; font-weight: bold; font-size: 15px; letter-spacing: 3px; padding: 3px 10px 3px 12px; border: 1px solid #8B5A2B; border-radius: 4px; box-shadow: inset 0 1px 4px rgba(0,0,0,0.6);">0000001</span>
@@ -772,5 +784,92 @@ function renderWorkContent(w) {
     .catch(function(){});
 })();
 </script>
+
+<script>
+(function() {
+  window._siteBlogList = [];
+  function escB(s) {
+    return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+  function fmtB(s) {
+    var h = escB(s).replace(/(https?:\/\/[^\s<）\)]+)/g, '<a href="$1" target="_blank" rel="noopener noreferrer" style="color:#6E431E; text-decoration:underline;">$1</a>');
+    return h.replace(/\n/g, '<br>');
+  }
+
+  window.openBlogPost = function(idx) {
+    var post = window._siteBlogList[idx];
+    if (!post) return;
+    var modal = document.getElementById('detailModal') || document.querySelector('.modal');
+    var body = document.getElementById('modalBody') || document.getElementById('detailBody') || (modal ? modal.querySelector('.modal-content, .modal-box, .sheet') : null);
+    if (!modal || !body) return;
+
+    var blocks = Array.isArray(post.blocks) ? post.blocks : [];
+    var blocksHtml = blocks.map(function(b) {
+      if (b.type === 'image') {
+        return '<div style="margin:14px 0; text-align:center;"><img src="' + escB(b.src) + '" style="max-width:100%; border-radius:8px; border:1px solid rgba(139,90,43,0.25);"></div>';
+      } else {
+        return '<p style="line-height:1.85; margin:12px 0; font-size:15px;">' + fmtB(b.content) + '</p>';
+      }
+    }).join('');
+
+    var shareUrl = location.origin + location.pathname + '#blog-' + idx;
+    var xShareHref = 'https://x.com/intent/tweet?text=' + encodeURIComponent(post.title + ' | [自作レザークラフト] よっこらしょ') + '&url=' + encodeURIComponent(shareUrl);
+
+    body.innerHTML =
+      '<div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px;">' +
+        '<span style="font-size:12px; color:#8A7968;">' + escB(post.date || '') + (post.tag ? ' ｜ <span style="background:#EFE6D8; color:#6E431E; padding:2px 8px; border-radius:4px;">' + escB(post.tag) + '</span>' : '') + '</span>' +
+        '<button onclick="document.getElementById(\'detailModal\').classList.remove(\'open\'); document.getElementById(\'detailModal\').style.display=\'none\';" style="background:#EFE6D8; border:none; border-radius:6px; padding:6px 12px; font-weight:bold; color:#5C3A21; cursor:pointer;">✕ 閉じる</button>' +
+      '</div>' +
+      '<h2 style="font-size:20px; color:#4A2E16; margin:0 0 14px; border-bottom:1px solid #E5D9C8; padding-bottom:10px;">' + escB(post.title) + '</h2>' +
+      blocksHtml +
+      '<div style="margin-top:20px; padding-top:12px; border-top:1px solid #E5D9C8; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">' +
+        '<a href="' + xShareHref + '" target="_blank" rel="noopener noreferrer" style="display:inline-flex; align-items:center; gap:6px; background:#1F1A17; color:#FFF; padding:7px 14px; border-radius:6px; font-size:12px; text-decoration:none; font-weight:bold;">𝕏 この記事をシェア</a>' +
+        '<button onclick="document.getElementById(\'detailModal\').classList.remove(\'open\'); document.getElementById(\'detailModal\').style.display=\'none\';" style="background:#6E431E; color:#FFF; border:none; border-radius:6px; padding:8px 16px; font-weight:bold; cursor:pointer;">記事一覧へ戻る</button>' +
+      '</div>';
+
+    modal.style.display = 'flex';
+    modal.classList.add('open');
+  };
+
+  function renderBlogList(d) {
+    if (!d || !Array.isArray(d.blog)) return;
+    window._siteBlogList = d.blog.filter(function(p) { return !p.hidden; });
+    var box = document.getElementById('blogListContainer');
+    if (!box) return;
+    if (window._siteBlogList.length === 0) {
+      box.innerHTML = '<div class="note-box"><p>まだ記事がありません。</p></div>';
+      return;
+    }
+    box.innerHTML = window._siteBlogList.map(function(p, idx) {
+      var blocks = Array.isArray(p.blocks) ? p.blocks : [];
+      var firstImg = blocks.find(function(b) { return b.type === 'image'; });
+      var firstTxt = blocks.find(function(b) { return b.type === 'text'; });
+      var excerpt = firstTxt ? firstTxt.content.replace(/\n+/g, ' ').slice(0, 95) + (firstTxt.content.length > 95 ? '…' : '') : '';
+      return '<div class="note-box" onclick="openBlogPost(' + idx + ')" style="cursor:pointer; display:flex; gap:14px; align-items:flex-start;">' +
+        (firstImg ? '<img src="' + escB(firstImg.src) + '" style="width:88px; height:88px; object-fit:cover; border-radius:8px; flex-shrink:0; border:1px solid rgba(139,90,43,0.25);">' : '') +
+        '<div style="flex:1; min-width:0;">' +
+          '<div style="font-size:12px; color:#8A7968; margin-bottom:4px;">' + escB(p.date || '') + (p.tag ? ' ｜ <span style="background:#EFE6D8; color:#6E431E; padding:1px 7px; border-radius:4px;">' + escB(p.tag) + '</span>' : '') + '</div>' +
+          '<h3 style="margin:0 0 6px; font-size:16px; color:#4A2E16;">' + escB(p.title) + '</h3>' +
+          '<p style="margin:0; font-size:13px; color:#6B5B4B; line-height:1.6;">' + escB(excerpt) + '</p>' +
+        '</div>' +
+      '</div>';
+    }).join('');
+
+    if (location.hash && location.hash.indexOf('#blog-') === 0) {
+      var bIdx = parseInt(location.hash.replace('#blog-', ''), 10);
+      if (!isNaN(bIdx) && window._siteBlogList[bIdx]) {
+        if (typeof showView === 'function') showView('blog');
+        setTimeout(function() { openBlogPost(bIdx); }, 150);
+      }
+    }
+  }
+
+  fetch('legacy_data.json?v=' + Date.now())
+    .then(function(r) { return r.json(); })
+    .then(renderBlogList)
+    .catch(function(){});
+})();
+</script>
+
 </body>
 </html>
