@@ -275,6 +275,15 @@
   }
 
   function switchTab(tab, btn) {
+  if (tab === 'about' || tab === 'links') {
+    currentTab = tab;
+    editingIdx = null;
+    document.querySelectorAll('.tab').forEach(b => b.classList.remove('active'));
+    if (btn) btn.classList.add('active');
+    document.getElementById('editArea').innerHTML = '';
+    renderList();
+    return;
+  }
     currentTab = tab; editingIdx = null;
     document.querySelectorAll(".tab").forEach(b => b.classList.remove("active"));
     btn.classList.add("active");
@@ -283,6 +292,97 @@
   }
 
   function renderList() {
+  const _bar = document.getElementById('listTitle')?.parentElement; if (_bar) _bar.style.display = 'flex';
+  if (currentTab === 'about') {
+    const listTitle = document.getElementById('listTitle');
+    const listArea = document.getElementById('listArea');
+    const editArea = document.getElementById('editArea');
+    if (listTitle) listTitle.textContent = '「はじめに」の編集';
+    if (listArea) listArea.innerHTML = ''; const bar = listTitle ? listTitle.parentElement : null; if (bar) bar.style.display = 'none';
+    if (!siteData.about) {
+      siteData.about = { greeting: '', profile_img: '', profile: '', qa: [] };
+    }
+    if (!Array.isArray(siteData.about.qa)) siteData.about.qa = [];
+    const ab = siteData.about;
+    const qaHtml = ab.qa.map((item, i) => `
+      <div style="border:1px solid #d8cfc4; border-radius:8px; padding:10px; margin-bottom:10px; background:#faf7f2;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+          <strong style="font-size:13px;">Q&A #${i + 1}</strong>
+          <div style="display:flex; gap:4px;">
+            <button class="btn-sub" onclick="moveAboutQA(${i}, -1)">↑</button>
+            <button class="btn-sub" onclick="moveAboutQA(${i}, 1)">↓</button>
+            <button class="btn-sub" style="color:#b33;" onclick="delAboutQA(${i})">削除</button>
+          </div>
+        </div>
+        <input type="text" id="abQ_${i}" value="${esc(item.q || '')}" placeholder="質問（例：Ｑ１、よっこらしょって何？）" style="width:100%; margin-bottom:6px;">
+        <textarea id="abA_${i}" rows="2" placeholder="回答" style="width:100%;">${esc(item.a || '')}</textarea>
+      </div>
+    `).join('');
+
+    editArea.innerHTML = `
+      <div class="editor-card" style="background:#fff; border:1px solid #d8cfc4; border-radius:10px; padding:16px; margin-bottom:20px;">
+        <h3 style="margin-top:0;">ご挨拶</h3>
+        <textarea id="abGreeting" rows="5" style="width:100%; margin-bottom:14px;">${esc(ab.greeting || '')}</textarea>
+
+        <h3>プロフィール</h3>
+        <div style="display:flex; gap:12px; align-items:center; margin-bottom:8px; flex-wrap:wrap;">
+          ${ab.profile_img ? `<img src="${esc(ab.profile_img)}" style="width:80px; height:auto; border-radius:6px; border:1px solid #ccc;">` : ''}
+          <label class="btn-sub" style="cursor:pointer;">📷 プロフィール画像を変更<input type="file" accept="image/*" style="display:none;" onchange="uploadAboutImg(event)"></label>
+        </div>
+        <textarea id="abProfile" rows="7" style="width:100%; margin-bottom:14px;">${esc(ab.profile || '')}</textarea>
+
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+          <h3 style="margin:0;">Ｑ＆Ａ</h3>
+          <button class="btn-sub" onclick="addAboutQA()">＋ Q&Aを追加</button>
+        </div>
+        ${qaHtml}
+
+        <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:12px;">
+          <button class="btn" onclick="applyAboutEdit()">入力内容を反映</button>
+        </div>
+      </div>
+    `;
+    return;
+  }
+
+  if (currentTab === 'links') {
+    const listTitle = document.getElementById('listTitle');
+    const listArea = document.getElementById('listArea');
+    const editArea = document.getElementById('editArea');
+    if (listTitle) listTitle.textContent = 'リンク集の管理';
+    if (listArea) listArea.innerHTML = ''; const bar = listTitle ? listTitle.parentElement : null; if (bar) bar.style.display = 'none';
+    if (!Array.isArray(siteData.links)) siteData.links = [];
+    const cards = siteData.links.map((it, i) => `
+      <div style="border:1px solid #d8cfc4; border-radius:8px; padding:12px; margin-bottom:10px; background:#faf7f2;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+          <strong style="font-size:13px;">サイト #${i + 1}</strong>
+          <div style="display:flex; gap:4px;">
+            <button class="btn-sub" onclick="moveLinkItem(${i}, -1)">↑</button>
+            <button class="btn-sub" onclick="moveLinkItem(${i}, 1)">↓</button>
+            <button class="btn-sub" style="color:#b33;" onclick="delLinkItem(${i})">削除</button>
+          </div>
+        </div>
+        <input type="text" id="lkTitle_${i}" value="${esc(it.title || '')}" placeholder="サイト名" style="width:100%; margin-bottom:6px;">
+        <input type="text" id="lkUrl_${i}" value="${esc(it.url || '')}" placeholder="https://..." style="width:100%; margin-bottom:6px;">
+        <textarea id="lkDesc_${i}" rows="2" placeholder="サイトの紹介文" style="width:100%;">${esc(it.desc || '')}</textarea>
+      </div>
+    `).join('');
+
+    editArea.innerHTML = `
+      <div class="editor-card" style="background:#fff; border:1px solid #d8cfc4; border-radius:10px; padding:16px; margin-bottom:20px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+          <h3 style="margin:0;">登録サイト一覧（${siteData.links.length}件）</h3>
+          <button class="btn-sub" onclick="addLinkItem()">＋ サイトを追加</button>
+        </div>
+        ${cards}
+        <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:12px;">
+          <button class="btn" onclick="applyLinksEdit()">入力内容を反映</button>
+        </div>
+      </div>
+    `;
+    return;
+  }
+
     const listEl = document.getElementById("listArea");
     const items = siteData[currentTab] || [];
     document.getElementById("listTitle").textContent =
@@ -337,6 +437,40 @@
   }
 
   function openEditor(idx) {
+  if (currentTab === 'tools') {
+    editingIdx = idx;
+    const it = siteData.tools[idx];
+    if (!Array.isArray(it.blocks)) {
+      it.blocks = [];
+      if (it.text) it.blocks.push({ type: 'text', content: it.text });
+      (it.images || []).forEach(src => it.blocks.push({ type: 'image', src }));
+      if (!it.blocks.length && it.img) it.blocks.push({ type: 'image', src: it.img });
+    }
+    document.getElementById('editArea').innerHTML = `
+      <div class="editor-card" style="background:#fff; border:1px solid #d8cfc4; border-radius:10px; padding:16px; margin-bottom:20px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+          <h3 style="margin:0;">道具紹介の編集（ブロック式）</h3>
+          <button class="btn-sub" onclick="closeEditor()">閉じる</button>
+        </div>
+        <label style="display:block; font-size:12px; margin-bottom:4px;">道具名・タイトル</label>
+        <input type="text" id="toolName" value="${esc(it.name || '')}" style="width:100%; margin-bottom:10px;">
+        <label style="display:block; font-size:12px; margin-bottom:4px;">使用頻度（例：★★★）</label>
+        <input type="text" id="toolFreq" value="${esc(it.freq || '★★')}" style="width:100%; margin-bottom:12px;">
+        <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px;">
+          <button class="btn-sub" onclick="addToolBlock('text')">＋ 文章ブロックを追加</button>
+          <label class="btn-sub" style="cursor:pointer;">📷 画像ブロックを追加<input type="file" accept="image/*" style="display:none;" onchange="addToolImageBlock(event)"></label>
+        </div>
+        <div id="toolBlocksArea"></div>
+        <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:14px;">
+          <button class="btn-sub" onclick="closeEditor()">閉じる</button>
+          <button class="btn" onclick="applyToolBlockEdit()">入力内容を反映</button>
+        </div>
+      </div>
+    `;
+    renderToolBlocks();
+    return;
+  }
+
     editingIdx = idx;
     const item = siteData[currentTab][idx];
     const area = document.getElementById("editArea");
@@ -688,115 +822,6 @@
 
 <script>
 (function() {
-  const _origSwitchTab = window.switchTab;
-  const _origRenderList = window.renderList;
-  const _origOpenEditor = window.openEditor;
-
-  window.switchTab = function(tab, btn) {
-    if (tab === 'about' || tab === 'links') {
-      currentTab = tab;
-      editingIdx = null;
-      document.querySelectorAll('.tab').forEach(b => b.classList.remove('active'));
-      if (btn) btn.classList.add('active');
-      document.getElementById('editArea').innerHTML = '';
-      renderList();
-      return;
-    }
-    _origSwitchTab(tab, btn);
-  };
-
-  window.renderList = function() {
-    const listTitle = document.getElementById('listTitle');
-    const listArea = document.getElementById('listArea');
-    const editArea = document.getElementById('editArea');
-
-    if (currentTab === 'about') {
-      if (listTitle) listTitle.textContent = '「はじめに」の編集';
-      if (listArea) listArea.innerHTML = '';
-      if (!siteData.about) {
-        siteData.about = { greeting: '', profile_img: '', profile: '', qa: [] };
-      }
-      if (!Array.isArray(siteData.about.qa)) siteData.about.qa = [];
-      const ab = siteData.about;
-      const qaHtml = ab.qa.map((item, i) => `
-        <div style="border:1px solid #d8cfc4; border-radius:8px; padding:10px; margin-bottom:10px; background:#faf7f2;">
-          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
-            <strong style="font-size:13px;">Q&A #${i + 1}</strong>
-            <div style="display:flex; gap:4px;">
-              <button class="btn-sub" onclick="moveAboutQA(${i}, -1)">↑</button>
-              <button class="btn-sub" onclick="moveAboutQA(${i}, 1)">↓</button>
-              <button class="btn-sub" style="color:#b33;" onclick="delAboutQA(${i})">削除</button>
-            </div>
-          </div>
-          <input type="text" id="abQ_${i}" value="${esc(item.q || '')}" placeholder="質問（例：Ｑ１、よっこらしょって何？）" style="width:100%; margin-bottom:6px;">
-          <textarea id="abA_${i}" rows="2" placeholder="回答" style="width:100%;">${esc(item.a || '')}</textarea>
-        </div>
-      `).join('');
-
-      editArea.innerHTML = `
-        <div class="editor-card" style="background:#fff; border:1px solid #d8cfc4; border-radius:10px; padding:16px; margin-bottom:20px;">
-          <h3 style="margin-top:0;">ご挨拶</h3>
-          <textarea id="abGreeting" rows="5" style="width:100%; margin-bottom:14px;">${esc(ab.greeting || '')}</textarea>
-
-          <h3>プロフィール</h3>
-          <div style="display:flex; gap:12px; align-items:center; margin-bottom:8px; flex-wrap:wrap;">
-            ${ab.profile_img ? `<img src="${esc(ab.profile_img)}" style="width:80px; height:auto; border-radius:6px; border:1px solid #ccc;">` : ''}
-            <label class="btn-sub" style="cursor:pointer;">📷 プロフィール画像を変更<input type="file" accept="image/*" style="display:none;" onchange="uploadAboutImg(event)"></label>
-          </div>
-          <textarea id="abProfile" rows="7" style="width:100%; margin-bottom:14px;">${esc(ab.profile || '')}</textarea>
-
-          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-            <h3 style="margin:0;">Ｑ＆Ａ</h3>
-            <button class="btn-sub" onclick="addAboutQA()">＋ Q&Aを追加</button>
-          </div>
-          ${qaHtml}
-
-          <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:12px;">
-            <button class="btn" onclick="applyAboutEdit()">入力内容を反映</button>
-          </div>
-        </div>
-      `;
-      return;
-    }
-
-    if (currentTab === 'links') {
-      if (listTitle) listTitle.textContent = 'リンク集の管理';
-      if (listArea) listArea.innerHTML = '';
-      if (!Array.isArray(siteData.links)) siteData.links = [];
-      const cards = siteData.links.map((it, i) => `
-        <div style="border:1px solid #d8cfc4; border-radius:8px; padding:12px; margin-bottom:10px; background:#faf7f2;">
-          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
-            <strong style="font-size:13px;">サイト #${i + 1}</strong>
-            <div style="display:flex; gap:4px;">
-              <button class="btn-sub" onclick="moveLinkItem(${i}, -1)">↑</button>
-              <button class="btn-sub" onclick="moveLinkItem(${i}, 1)">↓</button>
-              <button class="btn-sub" style="color:#b33;" onclick="delLinkItem(${i})">削除</button>
-            </div>
-          </div>
-          <input type="text" id="lkTitle_${i}" value="${esc(it.title || '')}" placeholder="サイト名" style="width:100%; margin-bottom:6px;">
-          <input type="text" id="lkUrl_${i}" value="${esc(it.url || '')}" placeholder="https://..." style="width:100%; margin-bottom:6px;">
-          <textarea id="lkDesc_${i}" rows="2" placeholder="サイトの紹介文" style="width:100%;">${esc(it.desc || '')}</textarea>
-        </div>
-      `).join('');
-
-      editArea.innerHTML = `
-        <div class="editor-card" style="background:#fff; border:1px solid #d8cfc4; border-radius:10px; padding:16px; margin-bottom:20px;">
-          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
-            <h3 style="margin:0;">登録サイト一覧（${siteData.links.length}件）</h3>
-            <button class="btn-sub" onclick="addLinkItem()">＋ サイトを追加</button>
-          </div>
-          ${cards}
-          <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:12px;">
-            <button class="btn" onclick="applyLinksEdit()">入力内容を反映</button>
-          </div>
-        </div>
-      `;
-      return;
-    }
-
-    _origRenderList();
-  };
-
   // はじめに操作用関数
   window.uploadAboutImg = async function(e) {
     const file = e.target.files[0]; if (!file) return;
@@ -874,42 +899,7 @@
   };
 
   // 道具紹介（tools）を実際のページと同じブロック式エディタに統一
-  window.openEditor = function(idx) {
-    if (currentTab !== 'tools') {
-      _origOpenEditor(idx);
-      return;
-    }
-    editingIdx = idx;
-    const it = siteData.tools[idx];
-    if (!Array.isArray(it.blocks)) {
-      it.blocks = [];
-      if (it.text) it.blocks.push({ type: 'text', content: it.text });
-      (it.images || []).forEach(src => it.blocks.push({ type: 'image', src }));
-      if (!it.blocks.length && it.img) it.blocks.push({ type: 'image', src: it.img });
-    }
-    document.getElementById('editArea').innerHTML = `
-      <div class="editor-card" style="background:#fff; border:1px solid #d8cfc4; border-radius:10px; padding:16px; margin-bottom:20px;">
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
-          <h3 style="margin:0;">道具紹介の編集（ブロック式）</h3>
-          <button class="btn-sub" onclick="closeEditor()">閉じる</button>
-        </div>
-        <label style="display:block; font-size:12px; margin-bottom:4px;">道具名・タイトル</label>
-        <input type="text" id="toolName" value="${esc(it.name || '')}" style="width:100%; margin-bottom:10px;">
-        <label style="display:block; font-size:12px; margin-bottom:4px;">使用頻度（例：★★★）</label>
-        <input type="text" id="toolFreq" value="${esc(it.freq || '★★')}" style="width:100%; margin-bottom:12px;">
-        <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px;">
-          <button class="btn-sub" onclick="addToolBlock('text')">＋ 文章ブロックを追加</button>
-          <label class="btn-sub" style="cursor:pointer;">📷 画像ブロックを追加<input type="file" accept="image/*" style="display:none;" onchange="addToolImageBlock(event)"></label>
-        </div>
-        <div id="toolBlocksArea"></div>
-        <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:14px;">
-          <button class="btn-sub" onclick="closeEditor()">閉じる</button>
-          <button class="btn" onclick="applyToolBlockEdit()">入力内容を反映</button>
-        </div>
-      </div>
-    `;
-    renderToolBlocks();
-  };
+  
 
   window.renderToolBlocks = function() {
     const it = siteData.tools[editingIdx];
