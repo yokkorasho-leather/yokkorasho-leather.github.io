@@ -136,6 +136,27 @@
 </div>
 <footer>copyright (c) [自作レザークラフト] よっこらしょ All rights reserved.</footer>
 <script>
+
+function renderWorkContent(w) {
+  const mGal = document.getElementById('mGallery');
+  const mDesc = document.getElementById('mDesc');
+  if (!mDesc) return;
+  if (w && Array.isArray(w.blocks) && w.blocks.length > 0) {
+    if (mGal) mGal.innerHTML = '';
+    mDesc.innerHTML = w.blocks.map(function(b) {
+      if (b.type === 'image') {
+        return '<img src="' + b.src + '" alt="' + (w.title || '') + '" style="width:100%; max-height:460px; object-fit:contain; background:#221D19; border-radius:8px; margin:12px 0; display:block;" onerror="this.style.display=\'none\'">';
+      } else {
+        var txt = (typeof linkify === 'function') ? linkify(b.content || '') : (b.content || '').replace(/\n/g, '<br>');
+        return '<div style="margin:22px 0 8px; padding-top:14px; border-top:1px solid rgba(139,90,43,0.25);">' + txt + '</div>';
+      }
+    }).join('');
+  } else {
+    var fallback = (typeof linkify === 'function') ? linkify(w.comment || '') : (w.comment || '').replace(/\n/g, '<br>');
+    mDesc.innerHTML = fallback;
+  }
+}
+
   const SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vTwsGs3bfMkVZYxMQI_OGn2Gyy6x5S7zwhz2_l341jlITjBGv2RO7XarYoZUy2JP9GtM9PTtkteVqrS/pub?output=csv";
   const FALLBACK_IMG = "https://images.unsplash.com/photo-1627123424574-724758594e93?auto=format&fit=crop&w=800&q=80";
   let allWorks = [], tutorialsData = [], toolsData = [];
@@ -293,22 +314,7 @@
     document.getElementById('mTitle').textContent = w.title;
     const specs = document.getElementById('mSpecs'); specs.style.display = "block";
     specs.innerHTML = `<strong>使用した革：</strong>${w.leather || '未記載'}<br><strong>サイズ：</strong>${w.size || '未記載'}`;
-    if (w && w.blocks && w.blocks.length) {
-      document.getElementById('mGallery').innerHTML = '';
-      if (w.blocks && w.blocks.length) {
-      document.getElementById('mGallery').innerHTML = '';
-      document.getElementById('mDesc').innerHTML = w.blocks.map(b => {
-        if (b.type === 'image') {
-          return `<img src="${b.src}" alt="${w.title}" style="width:100%; max-height:460px; object-fit:contain; background:#221D19; border-radius:8px; margin:12px 0; display:block;" onerror="this.style.display='none'">`;
-        } else {
-          return `<div style="margin:22px 0 8px; padding-top:14px; border-top:1px solid rgba(139,90,43,0.25);">${linkify(b.content)}</div>`;
-        }
-      }).join('');
-    } else {
-      document.getElementById('mDesc').innerHTML = w.blocks.map(b => {
-        if (b.type === 'image') {
-          return `<img src="${b.src}" alt="${w.title}" style="width:100%;
-    } max-height:460px; object-fit:contain; background:#221D19; border-radius:8px; margin:12px 0; display:block;" onerror="this.style.display='none'">`;
+    renderWorkContent(w); max-height:460px; object-fit:contain; background:#221D19; border-radius:8px; margin:12px 0; display:block;" onerror="this.style.display='none'">`;
         } else {
           return `<div style="margin:20px 0 8px; padding-top:14px; border-top:1px solid rgba(139,90,43,0.25);">${linkify(b.content)}</div>`;
         }
