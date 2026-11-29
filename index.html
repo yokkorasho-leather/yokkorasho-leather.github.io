@@ -1061,5 +1061,100 @@ function renderWorkContent(w) {
 })();
 </script>
 
+
+<script>
+(function() {
+  function escWN(s) {
+    return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+  function dateToNumWN(d) {
+    var s = String(d || '').replace(/[０-９]/g, function(c) {
+      return String.fromCharCode(c.charCodeAt(0) - 0xFEE0);
+    });
+    var m = s.match(/(\d{4})\D+(\d{1,2})(?:\D+(\d{1,2}))?/);
+    if (m) return parseInt(m[1], 10) * 10000 + parseInt(m[2], 10) * 100 + (m[3] ? parseInt(m[3], 10) : 0);
+    var my = s.match(/(\d{4})/);
+    return my ? parseInt(my[1], 10) * 10000 : 0;
+  }
+
+  function renderWhatsNew(data) {
+    var homeView = document.getElementById('view-home') || document.querySelector('.view.active');
+    if (!homeView || document.getElementById('whatsNewBox')) return;
+
+    var items = [];
+    // 公開中のブログ記事を収集
+    if (data && Array.isArray(data.blog)) {
+      data.blog.filter(function(b) { return !b.hidden; }).forEach(function(b, idx) {
+        items.push({
+          type: 'blog',
+          badge: 'ブログ',
+          date: b.date || '',
+          num: dateToNumWN(b.date),
+          title: b.title || '無題の記事',
+          idx: idx
+        });
+      });
+    }
+    // 公開中の最新作品を上位5件収集
+    if (data && Array.isArray(data.works)) {
+      data.works.filter(function(w) { return !w.hidden; }).slice(0, 5).forEach(function(w, idx) {
+        items.push({
+          type: 'work',
+          badge: '作品集',
+          date: w.date || '',
+          num: dateToNumWN(w.date),
+          title: w.title || '作品',
+          idx: idx
+        });
+      });
+    }
+
+    // 日付の新しい順に並べ替えて上位5件を表示
+    items.sort(function(a, b) { return b.num - a.num; });
+    var topItems = items.slice(0, 5);
+    if (topItems.length === 0) return;
+
+    var box = document.createElement('div');
+    box.id = 'whatsNewBox';
+    box.className = 'note-box';
+    box.style.marginTop = '18px';
+
+    var rowsHtml = topItems.map(function(it) {
+      var badgeStyle = it.type === 'blog'
+        ? 'background:#6E431E; color:#FFF;'
+        : 'background:#EFE6D8; color:#6E431E; border:1px solid rgba(110,67,30,0.25);';
+      var onclickAttr = it.type === 'blog'
+        ? 'if(typeof openBlogPost==='function'){openBlogPost(' + it.idx + ');}else if(typeof showView==='function'){showView('blog');}'
+        : 'if(typeof showView==='function'){showView('works');}';
+      return '<div onclick="' + onclickAttr + '" style="display:flex; align-items:center; gap:8px; padding:9px 4px; border-bottom:1px dashed #E5D9C8; cursor:pointer; font-size:13px;">' +
+        '<span style="font-size:11px; color:#8A7968; white-space:nowrap; min-width:86px;">' + escWN(it.date || '―') + '</span>' +
+        '<span style="font-size:10px; font-weight:bold; padding:2px 7px; border-radius:4px; white-space:nowrap; ' + badgeStyle + '">' + it.badge + '</span>' +
+        '<span style="color:#4A2E16; font-weight:500; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; flex:1;">' + escWN(it.title) + '</span>' +
+        '<span style="color:#B09A82; font-size:12px;">›</span>' +
+      '</div>';
+    }).join('');
+
+    box.innerHTML =
+      '<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; padding-bottom:6px; border-bottom:1px solid #E5D9C8;">' +
+        '<h3 style="margin:0; font-size:15px; color:#4A2E16; letter-spacing:0.03em;">What's New <span style="font-size:11px; font-weight:normal; color:#8A7968;">（最近の更新・作品）</span></h3>' +
+        '<a href="https://x.com/LCyokkorasho" target="_blank" rel="noopener noreferrer" style="font-size:11px; color:#6E431E; text-decoration:none; font-weight:bold;">𝕏 @LCyokkorasho ↗</a>' +
+      '</div>' +
+      '<div>' + rowsHtml + '</div>';
+
+    var grid = homeView.querySelector('.dir-grid');
+    if (grid && grid.parentNode) {
+      grid.parentNode.insertBefore(box, grid.nextSibling);
+    } else {
+      homeView.appendChild(box);
+    }
+  }
+
+  fetch('legacy_data.json?v=' + Date.now())
+    .then(function(r) { return r.json(); })
+    .then(renderWhatsNew)
+    .catch(function(){});
+})();
+</script>
+
 </body>
 </html>
