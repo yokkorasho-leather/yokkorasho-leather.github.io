@@ -211,7 +211,7 @@
   async function initSite() {
     let legacyWorks = [];
     try {
-      const legRes = await fetch("legacy_data.json?v=1795919734615805095" + Date.now());
+      const legRes = await fetch("legacy_data.json?v=1795920426191124868" + Date.now());
       if (legRes.ok) {
         const legJson = await legRes.json();
         legacyWorks = (legJson.works || []).map(w => ({ ...w, images: (w.images && w.images.length) ? w.images : [FALLBACK_IMG] }));
@@ -295,9 +295,20 @@
     specs.innerHTML = `<strong>使用した革：</strong>${w.leather || '未記載'}<br><strong>サイズ：</strong>${w.size || '未記載'}`;
     if (w && w.blocks && w.blocks.length) {
       document.getElementById('mGallery').innerHTML = '';
+      if (w.blocks && w.blocks.length) {
+      document.getElementById('mGallery').innerHTML = '';
       document.getElementById('mDesc').innerHTML = w.blocks.map(b => {
         if (b.type === 'image') {
           return `<img src="${b.src}" alt="${w.title}" style="width:100%; max-height:460px; object-fit:contain; background:#221D19; border-radius:8px; margin:12px 0; display:block;" onerror="this.style.display='none'">`;
+        } else {
+          return `<div style="margin:22px 0 8px; padding-top:14px; border-top:1px solid rgba(139,90,43,0.25);">${linkify(b.content)}</div>`;
+        }
+      }).join('');
+    } else {
+      document.getElementById('mDesc').innerHTML = w.blocks.map(b => {
+        if (b.type === 'image') {
+          return `<img src="${b.src}" alt="${w.title}" style="width:100%;
+    } max-height:460px; object-fit:contain; background:#221D19; border-radius:8px; margin:12px 0; display:block;" onerror="this.style.display='none'">`;
         } else {
           return `<div style="margin:20px 0 8px; padding-top:14px; border-top:1px solid rgba(139,90,43,0.25);">${linkify(b.content)}</div>`;
         }

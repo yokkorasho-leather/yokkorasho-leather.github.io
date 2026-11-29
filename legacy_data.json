@@ -680,7 +680,7 @@
         "images/kozeni14-16.JPG",
         "images/kozeni14-17.JPG"
       ],
-      "comment": "久々のブライドルレザー！\n\nブルームを落とさないよう、吟面の扱いに特に気を遣って作成しました。\n\n電気玉稔で稔を引いてみましたが、シュッと引き締まって良い感じです。\n\nコバはちょっと磨くだけでカチッと決まり、とても仕立て易い素敵な革だと思います。\n\nエイジングが楽しみです！",
+      "comment": "【カッソーロ　ブラック】（…2017年12月29日）\n久々のブライドルレザー！\n\nブルームを落とさないよう、吟面の扱いに特に気を遣って作成しました。\n\n電気玉稔で稔を引いてみましたが、シュッと引き締まって良い感じです。\n\nコバはちょっと磨くだけでカチッと決まり、とても仕立て易い素敵な革だと思います。\n\nエイジングが楽しみです！",
       "img": "images/kozeni14-1.JPG",
       "blocks": [
         {
@@ -742,6 +742,42 @@
         {
           "type": "image",
           "src": "images/kozeni14-8.JPG"
+        },
+        {
+          "type": "image",
+          "src": "images/kozeni14-9.JPG"
+        },
+        {
+          "type": "image",
+          "src": "images/kozeni14-10.JPG"
+        },
+        {
+          "type": "image",
+          "src": "images/kozeni14-11.JPG"
+        },
+        {
+          "type": "image",
+          "src": "images/kozeni14-12.JPG"
+        },
+        {
+          "type": "image",
+          "src": "images/kozeni14-13.JPG"
+        },
+        {
+          "type": "image",
+          "src": "images/kozeni14-14.JPG"
+        },
+        {
+          "type": "image",
+          "src": "images/kozeni14-15.JPG"
+        },
+        {
+          "type": "image",
+          "src": "images/kozeni14-16.JPG"
+        },
+        {
+          "type": "image",
+          "src": "images/kozeni14-17.JPG"
         }
       ]
     },
