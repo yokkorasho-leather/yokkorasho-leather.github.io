@@ -69,6 +69,24 @@
     .note-box h3 { font-size: 1.1rem; margin-bottom: 8px; color: var(--accent-dark); }
     footer { text-align: center; padding: 24px; font-size: 0.8rem; color: var(--muted); border-top: 1px solid var(--border); }
   </style>
+<!-- /* nav-fix-applied */ -->
+<style>
+  header nav, .nav, .nav-links, div:has(> button[onclick*="showView('about')"]) {
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+  header nav::-webkit-scrollbar, .nav::-webkit-scrollbar, .nav-links::-webkit-scrollbar, div:has(> button[onclick*="showView('about')"])::-webkit-scrollbar {
+    display: none;
+  }
+  header nav button, .nav button, .nav-links button, div:has(> button[onclick*="showView('about')"]) > button {
+    white-space: nowrap !important;
+    flex-shrink: 0 !important;
+  }
+</style>
+
 </head>
 <body>
 <header>
@@ -877,6 +895,24 @@ function renderWorkContent(w) {
     .then(function(r) { return r.json(); })
     .then(renderBlogList)
     .catch(function(){});
+})();
+</script>
+
+
+<script>
+(function() {
+  document.addEventListener('click', function(e) {
+    var btn = e.target.closest('#view-tools button, #toolFilters button, .tool-filter-btn');
+    if (!btn) return;
+    if (btn.classList.contains('back-btn')) return;
+    var parent = btn.parentElement;
+    if (!parent) return;
+    // 同じバー内の他のフィルターボタンから active クラスとインライン背景色をすべて解除
+    Array.from(parent.querySelectorAll('button')).forEach(function(b) {
+      b.classList.remove('active', 'selected', 'is-active');
+    });
+    btn.classList.add('active');
+  }, true);
 })();
 </script>
 
