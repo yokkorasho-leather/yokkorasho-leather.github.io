@@ -1152,5 +1152,100 @@ function renderWorkContent(w) {
 })();
 </script>
 
+
+<style>
+  .modal-top-close-bar {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    display: flex;
+    justify-content: flex-end;
+    padding: 0 0 8px 0;
+    margin-bottom: 4px;
+    background: linear-gradient(to bottom, rgba(255,255,255,0.96) 75%, rgba(255,255,255,0));
+    pointer-events: none;
+  }
+  .modal-top-close-btn {
+    pointer-events: auto;
+    background: #F5EFE6;
+    color: #5C3A21;
+    border: 1px solid rgba(110, 67, 30, 0.25);
+    border-radius: 20px;
+    padding: 5px 13px;
+    font-size: 12px;
+    font-weight: bold;
+    cursor: pointer;
+    box-shadow: 0 2px 6px rgba(45, 28, 14, 0.12);
+    transition: background 0.15s ease, transform 0.1s ease;
+  }
+  .modal-top-close-btn:active {
+    transform: scale(0.96);
+    background: #EAE0D2;
+  }
+</style>
+<script>
+(function() {
+  function attachTopCloseButton(modalOverlay) {
+    if (!modalOverlay) return;
+    // モーダル内の白枠カード（ダイアログ本体）を取得
+    var box = modalOverlay.querySelector('.modal-box, .modal-content, > div');
+    if (!box) return;
+
+    // すでに上部に閉じるボタンや今回のバーがある場合はスキップ
+    if (box.querySelector('.modal-top-close-bar')) return;
+    var firstBtns = Array.from(box.querySelectorAll('button')).slice(0, 2);
+    var alreadyHasTopClose = firstBtns.some(function(b) {
+      var rect = b.getBoundingClientRect();
+      var boxRect = box.getBoundingClientRect();
+      return (b.textContent.includes('閉じる') || b.textContent.trim() === '×') && (rect.top - boxRect.top < 70);
+    });
+    if (alreadyHasTopClose) return;
+
+    var bar = document.createElement('div');
+    bar.className = 'modal-top-close-bar';
+
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'modal-top-close-btn';
+    btn.textContent = '× 閉じる';
+    btn.onclick = function(e) {
+      e.stopPropagation();
+      // 既存の閉じる関数またはモーダル内の閉じるボタンを発火
+      var bottomClose = Array.from(box.querySelectorAll('button')).find(function(b) {
+        return b !== btn && b.textContent.includes('閉じる');
+      });
+      if (bottomClose) {
+        bottomClose.click();
+      } else if (typeof closeModal === 'function') {
+        closeModal();
+      } else {
+        modalOverlay.style.display = 'none';
+        modalOverlay.classList.remove('active', 'open');
+      }
+    };
+
+    bar.appendChild(btn);
+    box.insertBefore(bar, box.firstChild);
+  }
+
+  window.addEventListener('DOMContentLoaded', function() {
+    var observer = new MutationObserver(function() {
+      document.querySelectorAll('[id*="modal"], [id*="Modal"], [class*="modal"]').forEach(function(el) {
+        var style = window.getComputedStyle(el);
+        if (style.display !== 'none' && style.visibility !== 'hidden' && (style.position === 'fixed' || el.classList.contains('active'))) {
+          attachTopCloseButton(el);
+        }
+      });
+    });
+    observer.observe(document.body, {
+      attributes: true,
+      childList: true,
+      subtree: true,
+      attributeFilter: ['style', 'class']
+    });
+  });
+})();
+</script>
+
 </body>
 </html>
