@@ -321,34 +321,7 @@
 
   function closeModal() { document.getElementById('workModal').classList.remove('open'); }
 
-  function renderTools(freq = 'all') {
-  const grid = document.getElementById('toolsGrid');
-  if (!grid) return;
-  const list = freq === 'all' ? toolsData : toolsData.filter(t => t.freq === freq);
-  grid.innerHTML = list.map(t => {
-    const realIdx = toolsData.indexOf(t);
-    const hasBlocks = t.blocks && t.blocks.length > 1;
-    const summary = hasBlocks
-      ? (t.text || '').slice(0, 110) + ((t.text || '').length > 110 ? '…' : '')
-      : (t.text || '');
-    const imgSrc = t.img || (t.images && t.images[0]) || '';
-    return `
-      <div class="tool-card" style="${hasBlocks ? 'cursor:pointer;' : ''}" ${hasBlocks ? `onclick="openToolModal(${realIdx})"` : ''}>
-        ${imgSrc ? `<img src="${imgSrc}" alt="${t.name}" loading="lazy">` : ''}
-        <div class="tool-body">
-          <div class="tool-header">
-            <h3>${t.name}</h3>
-            <span class="freq">使用頻度：${t.freq || ''}</span>
-          </div>
-          <p style="white-space:pre-wrap;">${hasBlocks ? summary : (typeof linkifyText === 'function' ? linkifyText(summary) : summary)}</p>
-          ${hasBlocks ? `<div style="margin-top:12px; color:var(--accent); font-weight:700; font-size:0.9rem;">📖 写真・解説をすべて見る（全${(t.images || []).length}枚） →</div>` : ''}
-        </div>
-      </div>
-    `;
-  }).join('');
-}
-
-function renderTutorials() {
+  function renderTutorials() {
     const grid = document.getElementById('tutorialsGrid');
     if (!tutorialsData.length) { grid.innerHTML = "<p>作り方記事はまだありません。</p>"; return; }
     grid.innerHTML = tutorialsData.map((t, idx) => t.hidden ? '' : `
@@ -401,34 +374,7 @@ function renderTutorials() {
 
   function closeModal() { document.getElementById('workModal').classList.remove('open'); }
 
-  function renderTools(freq = 'all') {
-  const grid = document.getElementById('toolsGrid');
-  if (!grid) return;
-  const list = freq === 'all' ? toolsData : toolsData.filter(t => t.freq === freq);
-  grid.innerHTML = list.map(t => {
-    const realIdx = toolsData.indexOf(t);
-    const hasBlocks = t.blocks && t.blocks.length > 1;
-    const summary = hasBlocks
-      ? (t.text || '').slice(0, 110) + ((t.text || '').length > 110 ? '…' : '')
-      : (t.text || '');
-    const imgSrc = t.img || (t.images && t.images[0]) || '';
-    return `
-      <div class="tool-card" style="${hasBlocks ? 'cursor:pointer;' : ''}" ${hasBlocks ? `onclick="openToolModal(${realIdx})"` : ''}>
-        ${imgSrc ? `<img src="${imgSrc}" alt="${t.name}" loading="lazy">` : ''}
-        <div class="tool-body">
-          <div class="tool-header">
-            <h3>${t.name}</h3>
-            <span class="freq">使用頻度：${t.freq || ''}</span>
-          </div>
-          <p style="white-space:pre-wrap;">${hasBlocks ? summary : (typeof linkifyText === 'function' ? linkifyText(summary) : summary)}</p>
-          ${hasBlocks ? `<div style="margin-top:12px; color:var(--accent); font-weight:700; font-size:0.9rem;">📖 写真・解説をすべて見る（全${(t.images || []).length}枚） →</div>` : ''}
-        </div>
-      </div>
-    `;
-  }).join('');
-}
-
-function renderTutorials() {
+  function renderTutorials() {
     const grid = document.getElementById('tutorialsGrid');
     if (!tutorialsData.length) { grid.innerHTML = "<p>作り方記事はまだありません。</p>"; return; }
     grid.innerHTML = tutorialsData.map((t, idx) => t.hidden ? '' : `
@@ -482,11 +428,32 @@ function renderTutorials() {
   function closeModal() { document.getElementById('workModal').classList.remove('open'); }
 
   function renderTools(freq, btn) {
-    if (btn) { document.querySelectorAll('#toolFilters .pill').forEach(p => p.classList.remove('active')); btn.classList.add('active'); }
-    const list = freq === 'all' ? toolsData : toolsData.filter(t => t.freq === freq);
-    document.getElementById('toolsGrid').innerHTML = list.map(t => {
-      const imgSrc = convertSingleUrl(t.img);
-      return `<div class="tool-card">${imgSrc ? `<img class="tool-img" src="${imgSrc}" alt="${t.name}" onerror="this.style.display='none'">` : ''}<div class="tool-body"><div class="tool-top"><div class="tool-name">${t.name}</div><div class="tool-stars">使用頻度：${t.freq}</div></div><div class="tool-text">${t.text}</div></div></div>`;
+    if (btn) {
+      document.querySelectorAll('#section-tools .filter-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+    }
+    const grid = document.getElementById('toolsGrid');
+    const list = (!freq || freq === 'all') ? toolsData : toolsData.filter(t => t.freq === freq);
+    grid.innerHTML = list.map(t => {
+      const realIdx = toolsData.indexOf(t);
+      const hasBlocks = t.blocks && t.blocks.length > 1;
+      const summary = hasBlocks
+        ? (t.text || '').slice(0, 110) + ((t.text || '').length > 110 ? '…' : '')
+        : (t.text || '');
+      const imgSrc = t.img || (t.images && t.images[0]) || '';
+      return `
+        <div class="tool-card" style="${hasBlocks ? 'cursor:pointer;' : ''}" ${hasBlocks ? `onclick="openToolModal(${realIdx})"` : ''}>
+          ${imgSrc ? `<img src="${imgSrc}" alt="${t.name}" loading="lazy">` : ''}
+          <div class="tool-body">
+            <div class="tool-header">
+              <h3>${t.name}</h3>
+              <span class="freq">使用頻度：${t.freq || ''}</span>
+            </div>
+            <p style="white-space:pre-wrap;">${hasBlocks ? summary : (typeof linkifyText === 'function' ? linkifyText(summary) : summary)}</p>
+            ${hasBlocks ? `<div style="margin-top:12px; color:var(--accent); font-weight:700; font-size:0.9rem;">📖 写真・解説をすべて見る（全${(t.images || []).length}枚） →</div>` : ''}
+          </div>
+        </div>
+      `;
     }).join('');
   }
 
