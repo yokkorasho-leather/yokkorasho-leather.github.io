@@ -316,7 +316,7 @@ function renderWorkContent(w) {
     specs.innerHTML = `<strong>使用した革：</strong>${w.leather || '未記載'}<br><strong>サイズ：</strong>${w.size || '未記載'}`;
     if (w && w.blocks && w.blocks.length) {
       document.getElementById('mGallery').innerHTML = '';
-      renderWorkContent(w);).join('');
+      renderWorkContent(w);.join('');
     } else {
       document.getElementById('mDesc').innerHTML = linkify(w.comment);
     }
