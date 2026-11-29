@@ -462,7 +462,7 @@
 function openToolModal(idx) {
   const t = toolsData[idx];
   if (!t) return;
-  const body = document.getElementById('modalBody') || document.querySelector('#detailModal .modal-content, #modal .modal-content');
+  const body = document.getElementById('modalBody') || document.querySelector('#workModal .modal-content, #workModal .modal-body');
   if (!body) return;
   const blocksHtml = (t.blocks || []).map(b =>
     b.type === 'image'
@@ -470,8 +470,10 @@ function openToolModal(idx) {
       : `<p style="white-space:pre-wrap; margin:12px 0; line-height:1.85;">${typeof linkifyText === 'function' ? linkifyText(b.content) : b.content}</p>`
   ).join('');
   body.innerHTML = `<h2 style="margin-bottom:6px; font-size:1.3rem;">${t.name}</h2><div style="color:var(--accent); font-weight:700; margin-bottom:14px; font-size:0.9rem;">使用頻度：${t.freq || ''}</div>${blocksHtml}`;
-  const modal = document.getElementById('detailModal') || document.getElementById('modal');
-  if (modal) modal.style.display = 'flex';
+  const modal = document.getElementById('workModal');
+  if (modal) {
+    modal.classList.add('active');
+  }
 }
 </script>
 </body>
