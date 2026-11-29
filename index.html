@@ -138,6 +138,41 @@
   <link rel="icon" href="favicon.ico?v=2" sizes="any">
   <link rel="icon" href="favicon.png?v=2">
   <link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
+
+<style>
+  .dir-card {
+    position: relative;
+    overflow: hidden;
+  }
+  .dir-picto-wrap {
+    position: absolute;
+    top: 14px;
+    right: 16px;
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    background: rgba(110, 67, 30, 0.08);
+    color: #6E431E;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.2s ease, background 0.2s ease;
+  }
+  .dir-picto {
+    width: 21px;
+    height: 21px;
+  }
+  .dir-card:hover .dir-picto-wrap,
+  .dir-card:active .dir-picto-wrap {
+    transform: scale(1.06);
+    background: rgba(110, 67, 30, 0.15);
+  }
+  .dir-card .tag,
+  .dir-card h2 {
+    padding-right: 46px;
+  }
+</style>
+
 </head>
 <body>
 <header>
@@ -160,12 +195,12 @@
       <p>自作のレザークラフト（革細工）作品を紹介しているホームページです。<br>のんびり見ていってください。</p>
     </div>
     <div class="dir-grid">
-      <div class="dir-card" onclick="showView('works')"><div class="tag">Gallery</div><h2>作品集</h2><p>小銭入れ・長財布・キーケースなど、これまでに仕立てた革作品の記録です。</p></div>
-      <div class="dir-card" onclick="showView('tutorials')"><div class="tag">How to Make</div><h2>作り方・製作過程</h2><p>財布やキーケースの製作工程・解体過程など、実際の仕立て手順の記録です。</p></div>
-      <div class="dir-card" onclick="showView('tools')"><div class="tag">Tools & Review</div><h2>道具紹介</h2><p>使用頻度（★☆☆〜★★★）と本音メモ付き。半田ごてや騒音対策などの工夫も。</p></div>
-              <div class="dir-card" onclick="showView('blog')"><div class="tag">Blog</div><h2>ブログ</h2><p>制作の近況や日々のレザークラフト日記です。</p></div>
-    <div class="dir-card" onclick="showView('links')"><div class="tag">Links</div><h2>リンク集</h2><p>お世話になっている革材料店や参考サイトのリンク集です。</p></div>
-    <div class="dir-card" onclick="showView('about')"><div class="tag">About</div><h2>はじめに</h2><p>当サイトについてと、A4切革の活用やコバ磨きのちょっとしたコツ。</p></div>
+      <div class="dir-card" onclick="showView('works')"><div class="dir-picto-wrap"><svg class="dir-picto" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M16 12h5v3h-5a1.5 1.5 0 0 1 0-3z"/><path d="M6 8h10" stroke-dasharray="2 2"/></svg></div><div class="tag">Gallery</div><h2>作品集</h2><p>小銭入れ・長財布・キーケースなど、これまでに仕立てた革作品の記録です。</p></div>
+      <div class="dir-card" onclick="showView('tutorials')"><div class="dir-picto-wrap"><svg class="dir-picto" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 3.5l6 6L8 22H2v-6L14.5 3.5z"/><path d="M12 6l6 6"/><path d="M3 21l4-4"/></svg></div><div class="tag">How to Make</div><h2>作り方・製作過程</h2><p>財布やキーケースの製作工程・解体過程など、実際の仕立て手順の記録です。</p></div>
+      <div class="dir-card" onclick="showView('tools')"><div class="dir-picto-wrap"><svg class="dir-picto" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg></div><div class="tag">Tools & Review</div><h2>道具紹介</h2><p>使用頻度（★☆☆〜★★★）と本音メモ付き。半田ごてや騒音対策などの工夫も。</p></div>
+              <div class="dir-card" onclick="showView('blog')"><div class="dir-picto-wrap"><svg class="dir-picto" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg></div><div class="tag">Blog</div><h2>ブログ</h2><p>制作の近況や日々のレザークラフト日記です。</p></div>
+    <div class="dir-card" onclick="showView('links')"><div class="dir-picto-wrap"><svg class="dir-picto" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg></div><div class="tag">Links</div><h2>リンク集</h2><p>お世話になっている革材料店や参考サイトのリンク集です。</p></div>
+    <div class="dir-card" onclick="showView('about')"><div class="dir-picto-wrap"><svg class="dir-picto" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><circle cx="7" cy="7" r="1.5"/></svg></div><div class="tag">About</div><h2>はじめに</h2><p>当サイトについてと、A4切革の活用やコバ磨きのちょっとしたコツ。</p></div>
     </div>
   </section>
   <section id="view-works" class="view">
