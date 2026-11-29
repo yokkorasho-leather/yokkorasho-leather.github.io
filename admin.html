@@ -1429,6 +1429,31 @@ publishToGitHub = async function() {
   };
 })();
 
+
+// === 「トークン変更」ボタンをタブバーから画面最下部へ移動 ===
+(function() {
+  function relocateTokenButton() {
+    const tokenBtn = Array.from(document.querySelectorAll('button')).find(b => b.textContent.trim().includes('トークン変更'));
+    if (!tokenBtn || document.getElementById('adminFooterSettings')) return;
+
+    const footerBox = document.createElement('div');
+    footerBox.id = 'adminFooterSettings';
+    footerBox.style.cssText = 'margin: 36px auto 24px; padding-top: 16px; border-top: 1px dashed #d8cfc4; text-align: center; max-width: 720px;';
+
+    tokenBtn.style.cssText = 'background: transparent; border: 1px solid #cbbba8; color: #7a6855; font-size: 12px; padding: 6px 14px; border-radius: 6px; cursor: pointer;';
+    tokenBtn.textContent = '🔑 GitHubトークンを変更';
+
+    footerBox.appendChild(tokenBtn);
+    document.body.appendChild(footerBox);
+  }
+
+  if (document.readyState === 'loading') {
+    window.addEventListener('DOMContentLoaded', relocateTokenButton);
+  } else {
+    relocateTokenButton();
+  }
+})();
+
 </script>
 
 </body>
