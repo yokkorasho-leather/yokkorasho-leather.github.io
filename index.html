@@ -312,9 +312,6 @@
         return `<div style="margin:8px 0;">${linkify(b.content)}</div>`;
       }
     }).join('');
-      document.getElementById('mGallery').innerHTML = imgs.map(src => `<img class="modal-img" src="${src}" alt="${t.title}" onerror="this.src='${FALLBACK_IMG}'">`).join('');
-      document.getElementById('mDesc').innerHTML = linkify(t.text);
-    }
     document.getElementById('workModal').classList.add('open');
   }
 
@@ -386,9 +383,6 @@
         return `<div style="margin:8px 0;">${linkify(b.content)}</div>`;
       }
     }).join('');
-      document.getElementById('mGallery').innerHTML = imgs.map(src => `<img class="modal-img" src="${src}" alt="${t.title}" onerror="this.src='${FALLBACK_IMG}'">`).join('');
-      document.getElementById('mDesc').innerHTML = linkify(t.text);
-    }
     document.getElementById('workModal').classList.add('open');
   }
 
@@ -460,9 +454,6 @@
         return `<div style="margin:8px 0;">${linkify(b.content)}</div>`;
       }
     }).join('');
-      document.getElementById('mGallery').innerHTML = imgs.map(src => `<img class="modal-img" src="${src}" alt="${t.title}" onerror="this.src='${FALLBACK_IMG}'">`).join('');
-      document.getElementById('mDesc').innerHTML = linkify(t.text);
-    }
     document.getElementById('workModal').classList.add('open');
   }
 
