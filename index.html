@@ -1258,5 +1258,20 @@ function renderWorkContent(w) {
 })();
 </script>
 
+<!-- Cloudflare Web Analytics -->
+<script>
+(function() {
+  var isAdmin = false;
+  try { isAdmin = localStorage.getItem('yk_is_admin') === '1'; } catch(e) {}
+  if (!isAdmin) {
+    var s = document.createElement('script');
+    s.type = 'module';
+    s.src = 'https://static.cloudflareinsights.com/beacon.min.js';
+    s.setAttribute('data-cf-beacon', '{"token": "6d400308c92e43d3815d5f3aa1043c0f"}');
+    document.body.appendChild(s);
+  }
+})();
+</script>
+<!-- End Cloudflare Web Analytics -->
 </body>
 </html>
