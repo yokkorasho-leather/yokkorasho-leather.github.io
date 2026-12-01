@@ -252,7 +252,23 @@
   <section id="view-blog" class="view">
     <div class="sec-head"><h2>ブログ</h2><button class="back-btn" onclick="showView('home')">← トップへ戻る</button></div>
     <p style="font-size:13px; color:#7A6A58; margin-bottom:14px;">制作日記やレザークラフトの雑記を綴っています。日々のつぶやきは <a href="https://x.com/LCyokkorasho" target="_blank" rel="noopener noreferrer" style="color:#6E431E; font-weight:bold; text-decoration:underline;">X (@LCyokkorasho) ↗</a> でも発信中です。</p>
-    <div id="blogListContainer"></div>
+    <div id="blogFilterBox" style="margin-bottom:16px; padding:12px; background:#F5EFE6; border:1px solid rgba(139,90,43,0.22); border-radius:10px;">
+  <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+    <div>
+      <label for="blogCatSelect" style="display:block; font-size:11px; font-weight:700; color:#6E431E; margin-bottom:4px;">カテゴリ</label>
+      <select id="blogCatSelect" onchange="setBlogFilter('cat', this.value)" style="width:100%; padding:7px 8px; font-size:13px; border-radius:8px; border:1px solid #8B5A2B; background:#FFFDF9; color:#3A281C;"></select>
+    </div>
+    <div>
+      <label for="blogYmSelect" style="display:block; font-size:11px; font-weight:700; color:#6E431E; margin-bottom:4px;">年月</label>
+      <select id="blogYmSelect" onchange="setBlogFilter('ym', this.value)" style="width:100%; padding:7px 8px; font-size:13px; border-radius:8px; border:1px solid #8B5A2B; background:#FFFDF9; color:#3A281C;"></select>
+    </div>
+  </div>
+  <div style="margin-top:8px; display:flex; justify-content:space-between; align-items:center; font-size:12px; color:#7A6A58;">
+    <button id="blogFilterReset" type="button" onclick="resetBlogFilter()" style="display:none; padding:2px 8px; font-size:11px; border-radius:6px; border:1px solid #8B5A2B; background:#FFFDF9; color:#6E431E; cursor:pointer;">× 条件をリセット</button>
+    <span id="blogFilterStatus" style="margin-left:auto;"></span>
+  </div>
+</div>
+<div id="blogListContainer"></div>
   </section>
 
   <section id="view-about" class="view">
@@ -970,13 +986,124 @@ function renderWorkContent(w) {
     modal.style.display = 'flex';
   };
 
-  function renderBlogList(d) {
-    if (!d || !Array.isArray(d.blog)) return;
-    window._siteBlogList = d.blog.filter(function(p) { return !p.hidden; });
-    var box = document.getElementById('blogListContainer');
-    if (!box) return;
-    if (window._siteBlogList.length === 0) {
-      box.innerHTML = '<div class="note-box"><p>まだ記事がありません。</p></div>';
+  window._blogFilterCat = 'ALL';
+window._blogFilterYm = 'ALL';
+window._allVisibleBlogs = [];
+
+window.setBlogFilter = function(type, val) {
+  if (type === 'cat') window._blogFilterCat = val;
+  if (type === 'ym') window._blogFilterYm = val;
+  applyBlogFilter();
+};
+
+window.resetBlogFilter = function() {
+  window._blogFilterCat = 'ALL';
+  window._blogFilterYm = 'ALL';
+  applyBlogFilter();
+};
+
+function escOpt(s) {
+  return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+
+function renderBlogFilterOptions() {
+  var list = window._allVisibleBlogs || [];
+  var catCounts = {};
+  var yearCounts = {};
+  var ymCounts = {};
+
+  list.forEach(function(p) {
+    var c = (p.tag || 'その他').trim() || 'その他';
+    catCounts[c] = (catCounts[c] || 0) + 1;
+
+    var m = (p.date || '').match(/(\d{4})年0?(\d{1,2})月/);
+    if (m) {
+      var yKey = m[1] + '年';
+      var ymKey = m[1] + '年' + parseInt(m[2], 10) + '月';
+      yearCounts[yKey] = (yearCounts[yKey] || 0) + 1;
+      ymCounts[ymKey] = (ymCounts[ymKey] || 0) + 1;
+    }
+  });
+
+  var catSel = document.getElementById('blogCatSelect');
+  if (catSel) {
+    var cats = Object.keys(catCounts).sort(function(a, b) {
+      if (a === 'その他') return 1;
+      if (b === 'その他') return -1;
+      return catCounts[b] - catCounts[a];
+    });
+    var opts = '<option value="ALL">すべてのカテゴリ (' + list.length + ')</option>';
+    cats.forEach(function(c) {
+      var sel = (window._blogFilterCat === c) ? ' selected' : '';
+      opts += '<option value="' + escOpt(c) + '"' + sel + '>' + escOpt(c) + ' (' + catCounts[c] + ')</option>';
+    });
+    catSel.innerHTML = opts;
+  }
+
+  var ymSel = document.getElementById('blogYmSelect');
+  if (ymSel) {
+    var years = Object.keys(yearCounts).sort(function(a, b) { return b.localeCompare(a); });
+    var yOpts = '<option value="ALL">すべての年月 (' + list.length + ')</option>';
+    years.forEach(function(y) {
+      var selY = (window._blogFilterYm === y) ? ' selected' : '';
+      yOpts += '<option value="' + escOpt(y) + '"' + selY + '>── ' + escOpt(y) + ' 全体 (' + yearCounts[y] + ') ──</option>';
+      var yNum = y.replace('年', '');
+      var months = Object.keys(ymCounts).filter(function(k) {
+        return k.indexOf(yNum + '年') === 0;
+      }).sort(function(a, b) {
+        var ma = parseInt(a.replace(yNum + '年', '').replace('月', ''), 10);
+        var mb = parseInt(b.replace(yNum + '年', '').replace('月', ''), 10);
+        return mb - ma;
+      });
+      months.forEach(function(ym) {
+        var selM = (window._blogFilterYm === ym) ? ' selected' : '';
+        yOpts += '<option value="' + escOpt(ym) + '"' + selM + '>　' + escOpt(ym) + ' (' + ymCounts[ym] + ')</option>';
+      });
+    });
+    ymSel.innerHTML = yOpts;
+  }
+}
+
+function applyBlogFilter() {
+  var all = window._allVisibleBlogs || [];
+  window._siteBlogList = all.filter(function(p) {
+    var c = (p.tag || 'その他').trim() || 'その他';
+    var okCat = (window._blogFilterCat === 'ALL' || c === window._blogFilterCat);
+
+    var okYm = true;
+    if (window._blogFilterYm !== 'ALL') {
+      var m = (p.date || '').match(/(\d{4})年0?(\d{1,2})月/);
+      if (!m) {
+        okYm = false;
+      } else if (window._blogFilterYm.indexOf('月') !== -1) {
+        var ymStr = m[1] + '年' + parseInt(m[2], 10) + '月';
+        okYm = (ymStr === window._blogFilterYm);
+      } else {
+        var yStr = m[1] + '年';
+        okYm = (yStr === window._blogFilterYm);
+      }
+    }
+    return okCat && okYm;
+  });
+
+  renderBlogFilterOptions();
+
+  var resetBtn = document.getElementById('blogFilterReset');
+  if (resetBtn) {
+    resetBtn.style.display = (window._blogFilterCat !== 'ALL' || window._blogFilterYm !== 'ALL') ? 'inline-block' : 'none';
+  }
+  var status = document.getElementById('blogFilterStatus');
+  if (status) {
+    status.textContent = '表示中: ' + window._siteBlogList.length + '件 / 全' + all.length + '件';
+  }
+
+  var box = document.getElementById('blogListContainer');
+  if (!box) return;
+  if (window._siteBlogList.length === 0) {
+    box.innerHTML = '<p style="text-align:center; color:#7A6A58; padding:24px 0;">該当する記事がありません。</p>';
+    return;
+  }
+  box.innerHTML = '<div class="note-box"><p>まだ記事がありません。</p></div>';
       return;
     }
     box.innerHTML = window._siteBlogList.map(function(p, idx) {
@@ -1001,7 +1128,13 @@ function renderWorkContent(w) {
         setTimeout(function() { openBlogPost(bIdx); }, 150);
       }
     }
-  }
+}
+
+function renderBlogList(d) {
+  if (!d || !Array.isArray(d.blog)) return;
+  window._allVisibleBlogs = d.blog.filter(function(p) { return !p.hidden; });
+  applyBlogFilter();
+}
 
   fetch('legacy_data.json?v=' + Date.now())
     .then(function(r) { return r.json(); })
