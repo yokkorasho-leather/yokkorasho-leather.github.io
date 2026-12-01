@@ -1136,7 +1136,7 @@ function renderBlogList(d) {
   applyBlogFilter();
 }
 
-  fetch('legacy_data.json?v=' + Date.now())
+fetch('legacy_data.json?v=' + Date.now())
     .then(function(r) { return r.json(); })
     .then(renderBlogList)
     .catch(function(){});
