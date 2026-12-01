@@ -993,13 +993,13 @@ window._allVisibleBlogs = [];
 window.setBlogFilter = function(type, val) {
   if (type === 'cat') window._blogFilterCat = val;
   if (type === 'ym') window._blogFilterYm = val;
-  applyBlogFilter();
+  renderBlogList(null);
 };
 
 window.resetBlogFilter = function() {
   window._blogFilterCat = 'ALL';
   window._blogFilterYm = 'ALL';
-  applyBlogFilter();
+  renderBlogList(null);
 };
 
 function escOpt(s) {
@@ -1064,30 +1064,28 @@ function renderBlogFilterOptions() {
   }
 }
 
-function applyBlogFilter() {
+function renderBlogList(d) {
+  if (d && Array.isArray(d.blog)) {
+    window._allVisibleBlogs = d.blog.filter(function(p) { return !p.hidden; });
+  }
   var all = window._allVisibleBlogs || [];
   window._siteBlogList = all.filter(function(p) {
     var c = (p.tag || 'その他').trim() || 'その他';
     var okCat = (window._blogFilterCat === 'ALL' || c === window._blogFilterCat);
-
     var okYm = true;
     if (window._blogFilterYm !== 'ALL') {
       var m = (p.date || '').match(/(\d{4})年0?(\d{1,2})月/);
       if (!m) {
         okYm = false;
       } else if (window._blogFilterYm.indexOf('月') !== -1) {
-        var ymStr = m[1] + '年' + parseInt(m[2], 10) + '月';
-        okYm = (ymStr === window._blogFilterYm);
+        okYm = ((m[1] + '年' + parseInt(m[2], 10) + '月') === window._blogFilterYm);
       } else {
-        var yStr = m[1] + '年';
-        okYm = (yStr === window._blogFilterYm);
+        okYm = ((m[1] + '年') === window._blogFilterYm);
       }
     }
     return okCat && okYm;
   });
-
   renderBlogFilterOptions();
-
   var resetBtn = document.getElementById('blogFilterReset');
   if (resetBtn) {
     resetBtn.style.display = (window._blogFilterCat !== 'ALL' || window._blogFilterYm !== 'ALL') ? 'inline-block' : 'none';
@@ -1095,15 +1093,11 @@ function applyBlogFilter() {
   var status = document.getElementById('blogFilterStatus');
   if (status) {
     status.textContent = '表示中: ' + window._siteBlogList.length + '件 / 全' + all.length + '件';
-  }
-
-  var box = document.getElementById('blogListContainer');
-  if (!box) return;
-  if (window._siteBlogList.length === 0) {
-    box.innerHTML = '<p style="text-align:center; color:#7A6A58; padding:24px 0;">該当する記事がありません。</p>';
-    return;
-  }
-  box.innerHTML = '<div class="note-box"><p>まだ記事がありません。</p></div>';
+  } });
+    var box = document.getElementById('blogListContainer');
+    if (!box) return;
+    if (window._siteBlogList.length === 0) {
+      box.innerHTML = '<div class="note-box"><p>まだ記事がありません。</p></div>';
       return;
     }
     box.innerHTML = window._siteBlogList.map(function(p, idx) {
@@ -1128,15 +1122,9 @@ function applyBlogFilter() {
         setTimeout(function() { openBlogPost(bIdx); }, 150);
       }
     }
-}
+  }
 
-function renderBlogList(d) {
-  if (!d || !Array.isArray(d.blog)) return;
-  window._allVisibleBlogs = d.blog.filter(function(p) { return !p.hidden; });
-  applyBlogFilter();
-}
-
-fetch('legacy_data.json?v=' + Date.now())
+  fetch('legacy_data.json?v=' + Date.now())
     .then(function(r) { return r.json(); })
     .then(renderBlogList)
     .catch(function(){});
