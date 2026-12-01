@@ -1093,8 +1093,8 @@ function renderBlogList(d) {
   var status = document.getElementById('blogFilterStatus');
   if (status) {
     status.textContent = '表示中: ' + window._siteBlogList.length + '件 / 全' + all.length + '件';
-  } });
-    var box = document.getElementById('blogListContainer');
+  }
+  var box = document.getElementById('blogListContainer');
     if (!box) return;
     if (window._siteBlogList.length === 0) {
       box.innerHTML = '<div class="note-box"><p>まだ記事がありません。</p></div>';
